@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {classify, dispatch, grants} from '../packages/extension/router.js';
+
+const flow='https://labs.google/fx/ko/tools/flow';
+const music='https://www.flowmusic.app/';
+const tabs=new Map([[2,{id:2,windowId:8,url:flow}],[3,{id:3,windowId:8,url:music}]]);
+const api={tabs:{get:async id=>tabs.get(id),create:async opts=>({id:4,...opts}),
+ group:async ({tabIds})=>{assert.deepEqual(tabIds,[2,3]);return 7}},
+ tabGroups:{update:async()=>{}},scripting:{executeScript:async opts=>opts.files?[]:[{result:{ok:true}}]}};
+const send=(params)=>dispatch({protocol:1,scope:'browser',...params},api);
+test('origin and path boundaries',()=>{
+ assert.equal(classify(flow),'flow');
+ assert.equal(classify(music),'music');
+ assert.equal(classify('https://flowmusic.google/'),'music');
+ assert.equal(classify(flow+'evil'),'web');
+ assert.equal(classify('https://flowmusic.google.evil.test/'),'web');
+ for(const u of ['file:///tmp/a','chrome://settings','javascript:x','https://me:pw@example.org/']) assert.equal(classify(u),null);
+});
+test('only explicitly approved tabs, no implicit cross-product fallback',async()=>{
+ grants.clear();
+ await assert.rejects(send({op:'inspect',tab:2}));
+ grants.set(2,{url:flow,scope:'flow',epoch:'first'});
+ grants.set(3,{url:music,scope:'music',epoch:'second'});
+ assert.equal((await send({op:'tabs'})).tabs.length,2);
+ await assert.rejects(send({op:'inspect',scope:'music',tab:2}));
+ await assert.rejects(send({op:'inspect',protocol:2,tab:2}));
+ assert.ok((await send({op:'inspect',scope:'flow'})).ok);
+ await assert.rejects(send({op:'open',tab:2,url:'file:///etc/passwd'}));
+ assert.equal((await send({op:'open',tab:2,url:music})).tab,4);
+ assert.ok(!grants.has(4));
+ await assert.rejects(send({op:'group',tabs:[2,4],title:'work'}));
+ assert.equal((await send({op:'group',tabs:[2,3],title:'work'})).group,7);
+ tabs.get(2).url='https://example.org/';
+ await assert.rejects(send({op:'inspect',tab:2}));
+ grants.delete(3);
+ await assert.rejects(send({op:'inspect',scope:'music'}));
+});
+
+test('revocation during inspection prevents injection',async()=>{
+ grants.clear();
+ grants.set(3,{url:music,scope:'music',epoch:'revoked'});
+ let calls=0;
+ const cancelling={...api,scripting:{executeScript:async()=>{calls++; grants.delete(3);return [];}}};
+ await assert.rejects(dispatch({protocol:1,scope:'music',op:'inspect'},cancelling));
+ assert.equal(calls,1);
+});
+
+test('one-use snapshots cannot cross approvals, scopes, or navigations', async()=>{
+ const {operate}=await import('../packages/extension/operate.js');
+ let clicks=0;
+ const button={isConnected:true,getBoundingClientRect:()=>({x:0,y:0,width:4,height:4}),
+   getRootNode:()=>({elementFromPoint:()=>button}),contains:el=>el===button,
+   matches:()=>true,click:()=>clicks++};
+ globalThis.location={href:flow};
+ globalThis.listPageElements=(_limit,nodes)=>{nodes.push(button);return {items:[{name:'test'}]};};
+ const {snapshot}=operate({scope:'flow',op:'inspect'},flow,'epoch1');
+ const request={op:'click',scope:'flow',snapshot,index:0};
+ assert.ok(operate(request,flow,'epoch2').error);
+ assert.ok(operate({...request,scope:'browser'},flow,'epoch1').error);
+ assert.ok(operate(request,music,'epoch1').error);
+ assert.ok(operate(request,flow,'epoch1').dispatched);
+ assert.ok(operate(request,flow,'epoch1').error);
+ assert.equal(clicks,1);
+});

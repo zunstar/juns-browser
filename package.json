@@ -1,0 +1,52 @@
+{
+  "name": "@zunstar/browser",
+  "version": "0.1.0-alpha.2",
+  "description": "Local MCP for user-approved Chrome tabs",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "22.x || 24.x || 26.x"
+  },
+  "bin": {
+    "juns-browser": "start.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4"
+  },
+  "files": [
+    "start.mjs",
+    "uv-wheels.json",
+    "uv.lock",
+    "pyproject.toml",
+    "platform.mjs",
+    "juns_platform.py",
+    "packages",
+    "skills",
+    "docs",
+    "SECURITY.md",
+    "README.ko.md",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "PRIVACY.md"
+  ],
+  "os": [
+    "darwin",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zunstar/juns-browser.git"
+  },
+  "homepage": "https://github.com/zunstar/juns-browser#readme",
+  "bugs": {
+    "url": "https://github.com/zunstar/juns-browser/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  }
+}

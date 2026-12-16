@@ -1,0 +1,18 @@
+[project]
+name = "juns-browser"
+version = "0.1.0"
+requires-python = ">=3.11,<3.16"
+dependencies = ["mcp>=1.9,<2"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["juns_platform"]
+
+[tool.setuptools.packages.find]
+include = ["packages*"]
+
+[project.scripts]
+juns-browser-hands = "packages.native_host.host:serve"

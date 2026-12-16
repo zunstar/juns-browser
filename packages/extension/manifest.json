@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "JUNS Browser",
+  "version": "0.1.0",
+  "description": "Share individual HTTPS tabs with your local AI tools. Click again to revoke access.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging",
+    "tabGroups"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "JUNS Browser · Connect / disconnect this tab",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArmiLsBt7QTpuOprgG1cJwZljZLB5xvKSoTJN/0MbYIz8wRiODMrqEG3BsiSqAw4XPydBv1qWewyDUTajJS+JbaYelR2f03XDnqy50EmRMYnV+ZHQUgJiXw4QZgtgvTYVpuezUsPhEgv/HKs0rJ5+08nMyLPNVildmz5wYbv70OSV5MQPtFGOlnCt/At+9f42HaGwK5L5ccr9G2H4X8vJ+TmBisexk1M8NOn+BH1yO+LPk3goLKAEZUZPcYX3iKaMNkhiWyAq36FJgQhO07o9Rjvft8a3PLrrtieU+NKB7fRua1vEQQb3BYGxu2EW7vURGaL6LflZw27j6qu2kaKqTwIDAQAB",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  }
+}

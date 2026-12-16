@@ -1,0 +1,51 @@
+// Injected into Chrome's isolated world. No extension globals are available here.
+export function operate({op, snapshot, index, text, scope, delta}, approvedUrl, epoch) {
+  if (location.href !== approvedUrl) return {error:'Navigation revoked approval'};
+  if (op === 'scroll') {
+    if (!Number.isInteger(delta) || Math.abs(delta)>2000) return {error:'Invalid scroll distance'};
+    globalThis.junsBrowserState=null;
+    window.scrollBy(0,delta);
+    return {dispatched:true};
+  }
+  if (op === "inspect") {
+    const nodes = [];
+    const {items, truncated} = listPageElements(150, nodes);
+    const key = crypto.randomUUID();
+    globalThis.junsBrowserState = {nodes, items, key, epoch, scope, url: location.href};
+    return {snapshot:key, truncated, items:items.map((item,index) => ({
+      ...item, index, name:item.name.replace(/\S+@\S+/g,"[hidden]")
+    }))};
+  }
+  const state = globalThis.junsBrowserState;
+  const el = state?.nodes[index];
+  if (!Number.isInteger(index) || !el?.isConnected || state.epoch !== epoch || state.scope !== scope || state.url !== location.href || state.key !== snapshot)
+    return {error:"Stale snapshot. Inspect again."};
+  globalThis.junsBrowserState = null;
+  const nodes = [];
+  const list = listPageElements(150, nodes);
+  const item = list.items[nodes.indexOf(el)];
+  if (!item || item.disabled || item.name !== state.items[index].name)
+    return {error:"Control changed. Inspect again."};
+  const r = el.getBoundingClientRect();
+  const hit = el.getRootNode().elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+  if (!hit || !el.contains(hit)) return {error:"Control obscured"};
+  if (op === "click" && el.matches("button,[role=button],[role=tab],[role=option],[role^=menuitem],[role=radio],[role=switch]")) {
+    el.click();
+    return {dispatched:true};
+  }
+  if (op === "fill" && typeof text === "string" && text.trim() && text.length <= 2000) {
+    el.focus();
+    if (el.isContentEditable) {
+      const selection = getSelection();
+      selection.selectAllChildren(el);
+      return {dispatched:document.execCommand("insertText",false,text)};
+    }
+    if (el.matches("textarea,input[type=text]") && !el.readOnly) {
+      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto,"value").set.call(el,text);
+      el.dispatchEvent(new Event("input",{bubbles:true}));
+      return {dispatched:el.value === text};
+    }
+  }
+  return {error:"Unsupported control"};
+}

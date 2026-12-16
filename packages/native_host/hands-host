@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+exec .venv/bin/python -I -c 'import sys; sys.path.insert(0, "."); from packages.native_host.host import serve; serve()'
