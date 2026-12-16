@@ -21,7 +21,7 @@ codex mcp add juns-browser -- npx -y @zunstar/browser@alpha
 claude mcp add --scope user juns-browser -- npx -y @zunstar/browser@alpha
 ```
 
-For other local stdio clients, use command `npx` and arguments `["-y", "@zunstar/browser@alpha"]`. If the alpha is not yet available, run `npm pack --ignore-scripts` in a source checkout and replace `npx -y @zunstar/browser@alpha` with `npx -y --package="/absolute/path/zunstar-browser-0.1.0-alpha.2.tgz" juns-browser`.
+For other local stdio clients, use command `npx` and arguments `["-y", "@zunstar/browser@alpha"]`. If the alpha is not yet available, run `npm pack --ignore-scripts` in a source checkout and replace `npx -y @zunstar/browser@alpha` with `npx -y --package="/absolute/path/zunstar-browser-0.1.0-alpha.3.tgz" juns-browser`.
 
 Start the MCP server to register the per-user Chrome host. Load the extension directory printed by doctor in developer mode. Click the toolbar icon on an HTTPS tab. Ask for browser_tabs, then browser_inspect. Click again to revoke. New tabs need approval. Tab navigation revokes access.
 

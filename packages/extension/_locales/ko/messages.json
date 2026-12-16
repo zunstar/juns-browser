@@ -1,0 +1,8 @@
+{
+  "extensionDescription": {
+    "message": "선택한 Chrome 탭을 AI와 연결해 버튼 클릭, 텍스트 입력, 스크롤, 탭 정리를 도와줍니다. JUNS Browser MCP 서버가 필요합니다."
+  },
+  "actionTitle": {
+    "message": "JUNS Browser · 이 탭 연결 또는 연결 해제"
+  }
+}

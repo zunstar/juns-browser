@@ -11,6 +11,7 @@ import sys
 import uuid
 
 from juns_platform import require_platform
+from .registration import STORE_ID, write_manifest
 
 require_platform()
 HOME = Path.home()
@@ -38,16 +39,12 @@ def register():
     manifest = root / (HOST + ".json")
     spec = dict(name=HOST, description="JUNS Browser", type="stdio",
                 path=str(Path(__file__).resolve().with_name("hands-host")),
-                allowed_origins=[f"chrome-extension://{extension_id}/"])
+                allowed_origins=[f"chrome-extension://{value}/" for value in (extension_id, STORE_ID)])
     if sys.platform == "win32":
         from . import windows_hands
         return windows_hands.register(HOST, spec)
     root.mkdir(parents=True, exist_ok=True)
-    if manifest.exists() and json.loads(manifest.read_text()) != spec:
-        raise RuntimeError("Different registration already exists: " + str(manifest))
-    if not manifest.exists():
-        with manifest.open("x") as out:
-            json.dump(spec, out, indent=2)
+    write_manifest(manifest, spec)
     print(manifest)
 
 

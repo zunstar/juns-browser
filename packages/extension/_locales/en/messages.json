@@ -1,0 +1,8 @@
+{
+  "extensionDescription": {
+    "message": "Connect selected Chrome tabs to your AI client. Inspect, click, type and group tabs. Requires the JUNS Browser MCP server."
+  },
+  "actionTitle": {
+    "message": "JUNS Browser · Connect or disconnect this tab"
+  }
+}

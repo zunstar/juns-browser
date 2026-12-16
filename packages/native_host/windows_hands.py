@@ -9,6 +9,7 @@ import secrets
 import sys
 import threading
 import winreg
+from .registration import write_manifest
 
 STATE = Path(os.environ["LOCALAPPDATA"]) / "JUNSBrowser"
 SESSION = STATE / "session.json"
@@ -30,9 +31,7 @@ def register(host, spec):
             old = None
         if old and old != str(manifest):
             raise RuntimeError("Different Chrome host already registered")
-        if manifest.exists() and json.loads(manifest.read_text(encoding="utf-8")) != spec:
-            raise RuntimeError("Different registration: " + str(manifest))
-        manifest.write_text(json.dumps(spec), encoding="utf-8")
+        write_manifest(manifest, spec)
         winreg.SetValueEx(entry, "", 0, winreg.REG_SZ, str(manifest))
     print(manifest)
 

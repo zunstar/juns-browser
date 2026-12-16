@@ -5,20 +5,20 @@ Node.js 26 LTS를 권장합니다. 기존 22·24 LTS도 사용할 수 있습니�
 로컬 tgz 파일을 이동하지 않을 위치에 둡니다. 아래 /path를 실제 절대 경로로 바꾸세요. Windows는 C:/Downloads 같은 경로를 사용합니다. 최초 실행에는 인터넷이 필요하며 사용자 홈의 .juns-browser 아래에 별도 Python 환경을 준비합니다.
 
 ```sh
-npx -y --package="/path/zunstar-browser-0.1.0-alpha.2.tgz" juns-browser doctor
+npx -y --package="/path/zunstar-browser-0.1.0-alpha.3.tgz" juns-browser doctor
 ```
 
 doctor는 환경을 준비하고 확장 폴더와 ID를 표시합니다. MCP 등록 명령은 사용하는 앱에 맞게 하나만 고릅니다.
 
 ```sh
-codex mcp add juns-browser -- npx -y --package="/path/zunstar-browser-0.1.0-alpha.2.tgz" juns-browser
-claude mcp add --scope user juns-browser -- npx -y --package="/path/zunstar-browser-0.1.0-alpha.2.tgz" juns-browser
+codex mcp add juns-browser -- npx -y --package="/path/zunstar-browser-0.1.0-alpha.3.tgz" juns-browser
+claude mcp add --scope user juns-browser -- npx -y --package="/path/zunstar-browser-0.1.0-alpha.3.tgz" juns-browser
 ```
 
 다른 로컬 stdio 앱에서는 아래 예시의 실행 파일과 인자를 해당 앱의 서버 설정에 넣습니다. 호스팅된 원격 MCP 전용 앱에는 직접 연결되지 않습니다. 개별 앱의 실사용 검증은 아직 진행하지 않았습니다.
 
 ```json
-{"mcpServers":{"juns-browser":{"command":"npx","args":["-y","--package=/path/zunstar-browser-0.1.0-alpha.2.tgz","juns-browser"]}}}
+{"mcpServers":{"juns-browser":{"command":"npx","args":["-y","--package=/path/zunstar-browser-0.1.0-alpha.3.tgz","juns-browser"]}}}
 ```
 
 1. AI 앱을 다시 시작해 서버를 구동합니다. 이때 현재 사용자 Chrome에 juns.browser.hands가 등록됩니다. 기존 등록이 다르면 중단합니다.
