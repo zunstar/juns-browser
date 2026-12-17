@@ -17,7 +17,7 @@ function listPageElements(limit, nodes) {
     if (labelled) {
       const text = labelled.split(/\s+/).map((id) => {
         const found = element.ownerDocument.getElementById(id);
-        return found ? found.textContent : "";
+        return found && !found.isContentEditable && found.tagName !== "TEXTAREA" ? found.textContent : "";
       }).join(" ");
       if (squeeze(text, 200)) return squeeze(text, 200);
     }
@@ -31,7 +31,7 @@ function listPageElements(limit, nodes) {
     if (tag === "INPUT" && ["button", "submit", "reset"].includes(element.type)) {
       return squeeze(element.value, 200);
     }
-    if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+    if (!element.isContentEditable && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
       const text = squeeze(element.innerText || element.textContent, 200);
       if (text) return text;
     }
@@ -67,13 +67,14 @@ function listPageElements(limit, nodes) {
       if (rect.width < 1 || rect.height < 1) continue;
       const style = getComputedStyle(node);
       if (style.visibility === "hidden" || style.display === "none") continue;
+      const isInput = node.tagName === "INPUT";
+      const secure = (isInput && ["password","file","hidden"].includes(node.type))
+        || secretAutocomplete.test(node.getAttribute("autocomplete") || "");
+      if (secure || rect.bottom <= 0 || rect.right <= 0 || rect.top >= height || rect.left >= width) continue;
       if (found.length >= limit) {
         truncated = true;
         break;
       }
-      const isInput = node.tagName === "INPUT";
-      const secure = (isInput && ["password","file","hidden"].includes(node.type))
-        || secretAutocomplete.test(node.getAttribute("autocomplete") || "");
       const item = {
         kind: kindOf(node),
         name: nameOf(node),
@@ -84,30 +85,17 @@ function listPageElements(limit, nodes) {
         secure,
         disabled: Boolean(node.disabled) || node.getAttribute("aria-disabled") === "true",
         focused: node === active,
-        offscreen: rect.bottom <= 0 || rect.right <= 0 || rect.top >= height || rect.left >= width,
+        offscreen: false,
       };
-      const hasValue = isInput || node.tagName === "TEXTAREA" || node.tagName === "SELECT";
-      if (hasValue && !secure && !["button", "submit", "reset"].includes(node.type)) {
-        item.value = squeeze(node.value, 200);
-      }
       if (isInput && (node.type === "checkbox" || node.type === "radio")) item.checked = node.checked;
       const checked = node.getAttribute("aria-checked");
       if (checked) item.checked = checked === "true";
       const expanded = node.getAttribute("aria-expanded");
       if (expanded) item.expanded = expanded === "true";
-      if (secure || item.offscreen) continue;
-      delete item.value;
       nodes.push(node);
       found.push(item);
     }
     if (truncated) break;
   }
-  return {
-    items: found,
-    truncated,
-    scroll_x: window.scrollX,
-    scroll_y: window.scrollY,
-    url: location.href,
-    title: document.title,
-  };
+  return { items: found, truncated };
 }

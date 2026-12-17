@@ -19,7 +19,7 @@ async function checked(api,id,scope) {
   return {grant,tab};
 }
 
-export async function dispatch(req,api) {
+export async function dispatch(req,api,highlight=false) {
   const {op,scope}=req;
   if(req.protocol!==1 || !['browser','flow','music'].includes(scope)) throw Error('Unsupported client.');
   if(scope==='browser' && op==='tabs') {
@@ -37,6 +37,7 @@ export async function dispatch(req,api) {
     if(targets.some(({tab,grant})=>tab.windowId!==targets[0].tab.windowId ||
       tab.pinned || tab.groupId>=0 || grants.get(tab.id)!==grant)) throw Error('Use approved ungrouped tabs in one window.');
     const group=await api.tabs.group({tabIds:ids});
+    if(targets.some(({tab,grant})=>grants.get(tab.id)!==grant)) throw Error('Approval revoked.');
     await api.tabGroups.update(group,{title:req.title});
     return {group};
   }
@@ -47,6 +48,7 @@ export async function dispatch(req,api) {
     id=matches[0][0];
   }
   const {tab,grant}=await checked(api,id,scope);
+  if(grants.get(id)!==grant) throw Error('Approval revoked.');
   if (scope==='browser' && op==='open') {
     if(!classify(req.url)) throw Error('Only HTTPS URLs without credentials are supported.');
     const created=await api.tabs.create({windowId:tab.windowId,url:req.url,active:true});
@@ -56,7 +58,7 @@ export async function dispatch(req,api) {
   const target={tabId:id};
   if(op==='inspect') await api.scripting.executeScript({target,files:['elements.js']});
   if(grants.get(id)!==grant) throw Error('Approval revoked.');
-  const [result]=await api.scripting.executeScript({target,func:operate,args:[req,grant.url,grant.epoch]});
+  const [result]=await api.scripting.executeScript({target,func:operate,args:[req,grant.url,grant.epoch,highlight]});
   if(grants.get(id)!==grant || !result?.result) throw Error('Tab changed. Inspect again.');
   return result.result;
 }

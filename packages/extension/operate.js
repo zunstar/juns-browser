@@ -1,5 +1,18 @@
 // Injected into Chrome's isolated world. No extension globals are available here.
-export function operate({op, snapshot, index, text, scope, delta}, approvedUrl, epoch) {
+export function operate({op, snapshot, index, text, scope, delta}, approvedUrl, epoch, highlight=false) {
+  // Animate only the outline. No page nodes, input text or permanent styles.
+  function mark(el,color) {
+    if (!highlight || !el?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      el.animate([{outline:'3px solid '+color,outlineOffset:'2px'},
+        {outline:'3px solid transparent',outlineOffset:'5px'}],
+        {duration:650,easing:'ease-out'});
+    } catch { /* Feedback must never change the action result. */ }
+  }
+  function failed(error,el) {
+    mark(el,'#ff5252');
+    return {error};
+  }
   if (location.href !== approvedUrl) return {error:'Navigation revoked approval'};
   if (op === 'scroll') {
     if (!Number.isInteger(delta) || Math.abs(delta)>2000) return {error:'Invalid scroll distance'};
@@ -10,6 +23,7 @@ export function operate({op, snapshot, index, text, scope, delta}, approvedUrl, 
   if (op === "inspect") {
     const nodes = [];
     const {items, truncated} = listPageElements(150, nodes);
+    for (const node of nodes.slice(0,8)) mark(node,'#18be83');
     const key = crypto.randomUUID();
     globalThis.junsBrowserState = {nodes, items, key, epoch, scope, url: location.href};
     return {snapshot:key, truncated, items:items.map((item,index) => ({
@@ -25,27 +39,34 @@ export function operate({op, snapshot, index, text, scope, delta}, approvedUrl, 
   const list = listPageElements(150, nodes);
   const item = list.items[nodes.indexOf(el)];
   if (!item || item.disabled || item.name !== state.items[index].name)
-    return {error:"Control changed. Inspect again."};
+    return failed("Control changed. Inspect again.",el);
   const r = el.getBoundingClientRect();
   const hit = el.getRootNode().elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-  if (!hit || !el.contains(hit)) return {error:"Control obscured"};
+  if (!hit || !el.contains(hit)) return failed("Control obscured",el);
   if (op === "click" && el.matches("button,[role=button],[role=tab],[role=option],[role^=menuitem],[role=radio],[role=switch]")) {
+    mark(el,'#ffca28');
     el.click();
     return {dispatched:true};
   }
   if (op === "fill" && typeof text === "string" && text.trim() && text.length <= 2000) {
+    if (!el.isContentEditable && (!el.matches('textarea,input[type=text],input:not([type])') || el.readOnly))
+      return failed('Unsupported control',el);
     el.focus();
     if (el.isContentEditable) {
       const selection = getSelection();
       selection.selectAllChildren(el);
-      return {dispatched:document.execCommand("insertText",false,text)};
+      const dispatched=document.execCommand("insertText",false,text);
+      mark(el,dispatched?'#4285ff':'#ff5252');
+      return {dispatched};
     }
-    if (el.matches("textarea,input[type=text]") && !el.readOnly) {
+    if (el.matches("textarea,input[type=text],input:not([type])") && !el.readOnly) {
       const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
       Object.getOwnPropertyDescriptor(proto,"value").set.call(el,text);
       el.dispatchEvent(new Event("input",{bubbles:true}));
-      return {dispatched:el.value === text};
+      const dispatched=el.value === text;
+      mark(el,dispatched?'#4285ff':'#ff5252');
+      return {dispatched};
     }
   }
-  return {error:"Unsupported control"};
+  return failed("Unsupported control",el);
 }

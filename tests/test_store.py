@@ -15,6 +15,10 @@ class StoreTest(unittest.TestCase):
             with ZipFile(next(Path(folder).glob('*.zip'))) as z:
                 m = json.loads(z.read('manifest.json'))
                 self.assertNotIn('key', m)
+                self.assertIn('sidePanel', m['permissions'])
+                self.assertEqual(m['side_panel']['default_path'], 'panel.html')
+                for name in ('panel.html', 'panel.js', 'panel.css'):
+                    self.assertEqual(z.read(name), (root/'packages/extension'/name).read_bytes())
                 self.assertEqual(m['default_locale'], 'en')
                 for lang in ('ko', 'en'):
                     data = json.loads(z.read(f'_locales/{lang}/messages.json'))

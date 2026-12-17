@@ -8,4 +8,16 @@ Clients can request text entry, clicks, scrolling, opening HTTPS tabs and groupi
 
 JUNS Browser has no analytics service and does not send tab content to a developer server. The AI client you connect may transmit tool results to its model provider and keep conversation logs. Websites you interact with receive actions and entered text. Revoking a tab stops future access but does not erase data already shared.
 
+## Side panel
+
+The panel shows approved site origins and tab IDs across windows. It keeps up to 50 recent action types, timestamps and outcomes, plus aggregate success counts in service worker memory. Entries exclude page text, typed values and URLs. Clear log removes recent entries, not counts. This state is discarded when the worker stops. Closing the panel does not revoke access. Use Revoke all to disconnect all approved tabs.
+
+## Limited Use
+
+JUNS Browser uses data from approved tabs only to carry out the browser tasks you request and return results to your chosen client. It does not sell user data, use it for advertising or credit decisions, or transfer it for unrelated purposes. The developer does not receive your tab contents. Review your AI client's data settings before connecting a tab.
+
+JUNS Browser's use and transfer of user data follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/limited-use), including its Limited Use requirements.
+
+## Contact
+
 For questions, open a [GitHub issue](https://github.com/zunstar/juns-browser/issues) without personal information. Report sensitive findings privately.

@@ -8,7 +8,7 @@ source = Path(__file__).resolve().parents[1] / 'packages/extension'
 manifest = json.loads((source / 'manifest.json').read_text(encoding='utf-8'))
 del manifest['key']
 target = Path.cwd() / f"juns-browser-chrome-{manifest['version']}.zip"
-files = {'LICENSE', 'manifest.json', 'elements.js', 'operate.js', 'router.js',
+files = {'LICENSE', 'manifest.json', 'elements.js', 'operate.js', 'router.js', 'panel.html', 'panel.css', 'panel.js',
          manifest['background']['service_worker'], *manifest['icons'].values(),
          *manifest['action']['default_icon'].values()}
 locales = {'_locales/en/messages.json', '_locales/ko/messages.json'}

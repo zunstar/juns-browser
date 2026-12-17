@@ -63,3 +63,20 @@ test('one-use snapshots cannot cross approvals, scopes, or navigations', async()
  assert.ok(operate(request,flow,'epoch1').error);
  assert.equal(clicks,1);
 });
+
+test('action outlines honor the user toggle and reduced motion',async()=>{
+ const {operate}=await import('../packages/extension/operate.js');
+ const outlines=[];
+ const node={animate:frames=>outlines.push(frames[0].outline)};
+ globalThis.location={href:flow};
+ globalThis.listPageElements=(_limit,nodes)=>{nodes.push(node);return {items:[{name:'Example'}]};};
+ globalThis.matchMedia=()=>({matches:false});
+ const inspect=show=>operate({scope:'browser',op:'inspect'},flow,'key',show);
+ inspect(false);
+ assert.equal(outlines.length,0);
+ inspect(true);
+ assert.equal(outlines.length,1);
+ globalThis.matchMedia=()=>({matches:true});
+ inspect(true);
+ assert.equal(outlines.length,1);
+});

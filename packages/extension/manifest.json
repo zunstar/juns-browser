@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "JUNS Browser",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "__MSG_extensionDescription__",
   "permissions": [
     "activeTab",
     "scripting",
     "nativeMessaging",
-    "tabGroups"
+    "tabGroups",
+    "sidePanel"
   ],
   "background": {
     "service_worker": "worker.js",
@@ -29,5 +30,13 @@
     "48": "icon-48.png",
     "128": "icon-128.png"
   },
-  "default_locale": "en"
+  "default_locale": "en",
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "commands": {
+    "show-panel": {
+      "description": "__MSG_openPanel__"
+    }
+  }
 }

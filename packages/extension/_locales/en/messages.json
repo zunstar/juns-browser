@@ -4,5 +4,20 @@
   },
   "actionTitle": {
     "message": "JUNS Browser · Connect or disconnect this tab"
+  },
+  "connectedTitle": {
+    "message": "JUNS Browser · Tab connected. Click to disconnect."
+  },
+  "errorTitle": {
+    "message": "JUNS Browser · Disconnected. Start the JUNS Browser MCP server, then click again."
+  },
+  "unsupportedTitle": {
+    "message": "JUNS Browser · Try again on a fully loaded HTTPS page outside Incognito."
+  },
+  "pausedTitle": {
+    "message": "Paused · Resume in the panel or click to revoke access."
+  },
+  "openPanel": {
+    "message": "Open panel without approving a tab"
   }
 }

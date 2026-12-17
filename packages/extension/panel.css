@@ -1,0 +1,77 @@
+:root{color-scheme:light dark;--bg:#111214;--surface:#1d1f23;--line:#35373c;--type:#f4f5f7;--dim:#b2b6c0;--yellow:#ffdf42;--accent:#ffdf42;--green:#63e6b6;--red:#ff9999;--blue:#92c8ff}
+@media(prefers-color-scheme:light){:root{--bg:#fafafa;--surface:#fff;--line:#dedfe3;--type:#191a1c;--dim:#595e67;--accent:#795b00;--green:#006849;--red:#ae222a;--blue:#1759a6}}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--type);font:14px/1.5 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,footer,.line,li,label{display:flex;align-items:center;gap:9px}
+header,footer{padding:14px 16px;flex:none}
+header{font-size:17px;letter-spacing:-.5px;border-bottom:1px solid var(--line)}
+img{border-radius:10px}
+#version,#local,time{font:12px ui-monospace,monospace;color:var(--dim);margin-left:auto}
+main{overflow:auto;flex:1;padding:16px}
+section,details{margin-bottom:18px}
+.hero,.metrics,details[open]{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px}
+.hero{box-shadow:inset 3px 0 var(--accent)}
+#status{color:var(--accent)}
+#status:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}
+#current{font-size:18px;font-weight:650;margin:9px 0 3px;letter-spacing:-.4px}
+p,#hint,li,summary,label,a{font-size:13px}
+p,#hint,summary,.metrics span{color:var(--dim)}
+p{margin:9px 0}
+a,#busy{color:var(--blue)}
+summary,button,input,label{cursor:pointer}
+ol{padding-left:19px}
+ol li{display:list-item;margin-bottom:6px}
+code{display:block;padding:9px;background:var(--bg);font-size:12px;user-select:all}
+.line{justify-content:space-between}
+h2{font-size:14px;margin:0;font-weight:650}
+#amount{font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+ul{padding:0;list-style:none;margin:6px 0}
+li{padding:8px 0;border-bottom:1px solid var(--line)}
+li>span:first-child{flex:1}
+#tabs small{color:var(--dim);display:block}
+#history{max-height:224px;overflow:auto}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0;padding:10px 0;text-align:center}
+.metrics div+div{border-left:1px solid var(--line)}
+.metrics strong{font-size:21px;display:block;font-variant-numeric:tabular-nums}
+.metrics span{font-size:12px}
+button{font:inherit;font-size:13px;color:var(--type);padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+button:hover:enabled{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+#clear{border:none;color:var(--dim);background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.good,#status.good{color:var(--green)}
+.bad,#status.bad{color:var(--red)}
+label{margin:12px 0}
+input{width:17px;height:17px;accent-color:var(--yellow)}
+footer{border-top:1px solid var(--line);flex-wrap:wrap}
+footer button{flex:1;min-height:42px;font-weight:650}
+#pause{background:var(--yellow);color:#171717;border:none}
+#stop{color:var(--red);border-color:currentColor}
+@media(max-height:350px){header,footer{padding:5px 10px}}
+body,main,header,footer{min-width:0;max-width:100%}
+#local{letter-spacing:.08em}
+#local.good{color:var(--green)}
+@media(max-width:340px){main{padding:12px}header,footer{padding:12px}header{font-size:15px}.hero,details[open]{padding:11px}#current{font-size:16px}#version{font-size:11px}}
+#expand{color:var(--type);border:1px solid var(--line);border-radius:8px;text-decoration:none;padding:5px 8px;font-weight:500}
+#expand:hover{border-color:var(--accent)}
+@media(min-width:800px){
+ body{max-width:1120px;margin:0 auto}
+ header{padding:26px 26px;font-size:22px}
+ header img{width:44px;height:44px}
+ #expand{display:none}
+ main{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:48px;padding:26px}
+ .monitor{min-width:0}
+ .hero,details[open],.metrics{padding:20px}
+ .hero{margin-bottom:20px}
+ summary,h2,#status{font-size:16px;font-weight:650;color:var(--type)}
+ #current{font-size:23px}
+ li,p,label,a,#hint{font-size:14px}
+ ol li{margin:0;padding:9px 0}
+ .metrics{margin:14px 0}
+ .metrics strong{font-size:28px}
+ .monitor section{margin-bottom:30px}
+ #tabs li,#history li{padding:14px 0}
+ #tabs,#history{max-height:145px;overflow:auto}
+ footer{justify-content:flex-end;padding:18px 26px}
+ footer button{flex:0 1 170px}
+}

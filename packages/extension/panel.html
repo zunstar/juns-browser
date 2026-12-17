@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUNS Browser</title>
+<link rel="stylesheet" href="panel.css">
+<script type="module" src="panel.js"></script>
+</head>
+<body>
+<header><img src="icon-48.png" width="36" height="36" alt=""><strong>JUNS Browser</strong><span id="version"></span><a id="expand" href="panel.html" target="_blank" rel="noopener" data-t="expand"></a></header>
+<main>
+<div class="setup"><section class="hero">
+<div class="line"><b id="status" role="status"></b><span id="local">LOCAL</span></div>
+<div id="current"></div><div id="hint"></div>
+</section>
+<details id="help"><summary data-t="help"></summary>
+<ol><li data-t="install"></li><li data-t="start"></li><li data-t="approve"></li><li data-t="verify"></li></ol>
+<code>npx -y @zunstar/browser@alpha doctor</code>
+<p data-t="notice"></p>
+<a href="https://github.com/zunstar/juns-browser" target="_blank" rel="noreferrer" data-t="docs"></a>
+</details></div>
+<div class="monitor">
+<section>
+<div class="line"><h2 data-t="approved"></h2><span id="amount"></span></div>
+<ul id="tabs"></ul>
+</section>
+<section>
+<div class="line"><h2 data-t="activity"></h2><button id="clear" data-t="clear"></button></div>
+<div class="metrics"><div><strong id="inspect">0</strong><span data-t="checks"></span></div><div><strong id="click">0</strong><span data-t="clicks"></span></div><div><strong id="fill">0</strong><span data-t="fills"></span></div></div>
+<div id="busy" role="status"></div>
+<ul id="history"></ul>
+<p data-t="privacy"></p>
+</section>
+<label><input type="checkbox" id="highlights"><span data-t="highlight"></span></label></div>
+</main>
+<footer><button id="pause" disabled data-t="pause"></button><button id="stop" disabled data-t="stop"></button></footer>
+</body></html>
