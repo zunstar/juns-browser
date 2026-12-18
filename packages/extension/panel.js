@@ -2,11 +2,8 @@ const ko=chrome.i18n.getUILanguage().startsWith('ko');
 document.documentElement.lang=ko?'ko':'en';
 const strings={
  expand:['새 탭 ↗','Expand ↗'],
- help:['설치 및 연결 확인','Setup and diagnostics'],
- install:['Node.js를 설치하고 아래 명령으로 설치 경로와 확장 ID를 확인하세요.','Install Node.js and run the command below to check the installation path and extension ID.'],
- start:['AI 앱에 MCP 서버를 등록하고 시작하세요. 명령은 npx, 인수는 -y @zunstar/browser@alpha 입니다.','Add and start the MCP server in your AI app. Command: npx. Arguments: -y @zunstar/browser@alpha.'],
+ help:['앱별 MCP 설정','MCP setup by app'],
  approve:['일반 HTTPS 탭에서 강아지 아이콘을 누르세요. 다시 누르거나 새로고침하면 해제됩니다.','Click the dog icon on a regular HTTPS page. Click again or reload to revoke.'],
- verify:['AI 앱에 browser_tabs 실행을 요청하고 아래 활동에 탭 조회가 표시되는지 확인하세요.','Ask your AI app to run browser_tabs and check for a tab list request below.'],
  notice:['민감한 페이지는 연결하지 마세요. 결과가 AI 제공자에게 전송될 수 있습니다.','Avoid sensitive pages. Your AI provider may receive tool results.'],
  docs:['설치 안내 열기 ↗','Open setup guide ↗'],
  approved:['승인한 탭','Approved tabs'],activity:['최근 활동','Recent activity'],clear:['기록 지우기','Clear log'],
