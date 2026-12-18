@@ -13,7 +13,7 @@ import time
 
 
 def start(args, root, env):
-    return subprocess.Popen(args, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    return subprocess.Popen(args, cwd=root, env=env, bufsize=0, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
 
 def send(proc, method, params, number=None):
@@ -24,15 +24,30 @@ def send(proc, method, params, number=None):
     proc.stdin.flush()
 
 
-def receive(proc):
+def receive(proc, number=None):
     assert select.select([proc.stdout], [], [], 15)[0], 'No MCP reply'
-    return json.loads(proc.stdout.readline())['result']
+    message = json.loads(proc.stdout.readline())
+    if number is not None:
+        assert message['id'] == number
+    return message['result']
 
 
-def result(proc):
-    response = receive(proc)
+def result(proc, number=None):
+    response = receive(proc, number)
     assert not response['isError'], response
     return json.loads(response['content'][0]['text'])
+
+
+def read_request(host):
+    assert select.select([host.stdout], [], [], 5)[0], 'Client did not reach shared host'
+    size, = struct.unpack('=I', host.stdout.read(4))
+    return json.loads(host.stdout.read(size))
+
+
+def respond(host, msg, data):
+    reply = json.dumps(dict(id=msg['id'],reply=data,parallelTabs=True)).encode()
+    host.stdin.write(struct.pack('=I',len(reply))+reply)
+    host.stdin.flush()
 
 
 def main(home):
@@ -66,14 +81,30 @@ def main(home):
                 tools = receive(proc)['tools']
                 assert tool in {t['name'] for t in tools}
                 send(proc,'tools/call',dict(name=tool,arguments={}),3)
-                assert select.select([host.stdout], [], [], 5)[0], 'Client did not reach shared host'
-                size, = struct.unpack('=I',host.stdout.read(4))
-                msg = json.loads(host.stdout.read(size))
-                assert (msg['scope'],msg['protocol'],msg['op']) == (scope,1,'tabs' if scope=='browser' else 'inspect')
-                reply = json.dumps(dict(id=msg['id'],reply={'received':scope})).encode()
-                host.stdin.write(struct.pack('=I',len(reply))+reply)
-                host.stdin.flush()
-                assert result(proc)['received']==scope
+                msg = read_request(host)
+                assert (msg['scope'],msg['protocol'],msg['op']) == ('browser',1,'tabs')
+                directory = [
+                    dict(tab=1, site='https://flow.google.com', scope='web'),
+                    dict(tab=2, site='https://www.flowmusic.app', scope='music')]
+                respond(host, msg, {'tabs': directory, 'siteGuard': True})
+                if scope == 'browser':
+                    assert result(proc)['tabs'] == directory
+                    # Two requests on one MCP stream, with the second completing first.
+                    requests = []
+                    for tab in (1, 2):
+                        send(proc, 'tools/call', dict(name='browser_inspect', arguments={'tab':tab}), tab+3)
+                        requests.append(read_request(host))
+                    for entry in reversed(requests):
+                        respond(host, entry, {'inspected': entry['tab']})
+                        assert result(proc, entry['tab']+3)['inspected'] == entry['tab']
+                else:
+                    msg = read_request(host)
+                    expected = directory[0 if scope == 'flow' else 1]
+                    assert msg['op']=='inspect' and msg['tab']==expected['tab']
+                    assert msg['scope']==('browser' if scope=='flow' else 'music')
+                    assert msg['expectedSite']==expected['site']
+                    respond(host, msg, {'snapshot':'local-test'})
+                    assert result(proc)=={'snapshot':'local-test', 'tab':expected['tab']}
                 print(info['serverInfo']['name'],len(tools),scope,'OK')
             host.stdin.close()
             assert host.wait(timeout=5)==0
@@ -91,4 +122,4 @@ def main(home):
 
 
 if __name__ == '__main__':
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]).resolve())

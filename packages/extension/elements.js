@@ -12,26 +12,27 @@ function listPageElements(limit, nodes) {
   while (active && active.shadowRoot && active.shadowRoot.activeElement) {
     active = active.shadowRoot.activeElement;
   }
+  // Containers and labels can include the draft text of descendant editors.
+  const canReadText = el => el && !el.isContentEditable && el.tagName !== "TEXTAREA" &&
+    !el.querySelector?.("textarea,[contenteditable]");
+  const labelText = el => canReadText(el) ? el.textContent : "";
   const nameOf = (element) => {
     const labelled = element.getAttribute("aria-labelledby");
     if (labelled) {
-      const text = labelled.split(/\s+/).map((id) => {
-        const found = element.ownerDocument.getElementById(id);
-        return found && !found.isContentEditable && found.tagName !== "TEXTAREA" ? found.textContent : "";
-      }).join(" ");
+      const text = labelled.split(/\s+/).map(id=>labelText(element.ownerDocument.getElementById(id))).join(" ");
       if (squeeze(text, 200)) return squeeze(text, 200);
     }
     const aria = element.getAttribute("aria-label");
     if (squeeze(aria, 200)) return squeeze(aria, 200);
     if (element.labels && element.labels.length) {
-      const text = Array.from(element.labels).map((label) => label.textContent).join(" ");
+      const text = Array.from(element.labels, labelText).join(" ");
       if (squeeze(text, 200)) return squeeze(text, 200);
     }
     const tag = element.tagName;
     if (tag === "INPUT" && ["button", "submit", "reset"].includes(element.type)) {
       return squeeze(element.value, 200);
     }
-    if (!element.isContentEditable && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+    if (tag !== "INPUT" && tag !== "SELECT" && canReadText(element)) {
       const text = squeeze(element.innerText || element.textContent, 200);
       if (text) return text;
     }
@@ -88,10 +89,11 @@ function listPageElements(limit, nodes) {
         offscreen: false,
       };
       if (isInput && (node.type === "checkbox" || node.type === "radio")) item.checked = node.checked;
-      const checked = node.getAttribute("aria-checked");
-      if (checked) item.checked = checked === "true";
-      const expanded = node.getAttribute("aria-expanded");
-      if (expanded) item.expanded = expanded === "true";
+      for (const key of ["checked", "expanded", "selected", "pressed"]) {
+        const value = node.getAttribute("aria-" + key);
+        if (value === "true" || value === "false") item[key] = value === "true";
+        else if (value === "mixed") item[key] = "mixed";
+      }
       nodes.push(node);
       found.push(item);
     }

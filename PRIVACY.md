@@ -10,7 +10,7 @@ JUNS Browser has no analytics service and does not send tab content to a develop
 
 ## Side panel
 
-The panel shows approved site origins and tab IDs across windows. It keeps up to 50 recent action types, timestamps and outcomes, plus aggregate success counts in service worker memory. Entries exclude page text, typed values and URLs. Clear log removes recent entries, not counts. This state is discarded when the worker stops. Closing the panel does not revoke access. Use Revoke all to disconnect all approved tabs.
+The panel shows approved site origins and tab IDs across windows. It keeps up to 50 recent action types, target tab IDs when available, timestamps and outcomes, plus aggregate success counts in service worker memory. Entries exclude page text, typed values and URLs. Clear log removes recent entries, not counts. This state is discarded when the worker stops. Closing the panel does not revoke access. Use Revoke all to disconnect all approved tabs.
 
 ## Limited Use
 

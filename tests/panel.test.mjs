@@ -21,9 +21,13 @@ test('panel controls cannot approve, pause blocks actions, history contains no c
  panel.onMessage.emit({op:'approve',id:1});
  assert.equal(grants.size,0);
  action.onClicked.emit(tab);
- await request('inspect');
+ const reading=request('inspect');
+ assert.deepEqual(states.at(-1).pending,[{op:'inspect',tabIds:[1]}]);
+ await reading;
+ assert.deepEqual(states.at(-1).pending,[]);
  assert.equal(states.at(-1).tabs[0].site,'https://example.org');
  assert.equal(states.at(-1).counts.inspect,1);
+ assert.deepEqual(states.at(-1).history[0].tabIds,[1]);
  assert.doesNotMatch(JSON.stringify(states),/private|draft/);
  const grant=grants.get(1);
  panel.onMessage.emit({op:'pause'});

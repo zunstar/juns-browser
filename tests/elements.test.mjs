@@ -37,3 +37,22 @@ test('skip secrets and offscreen nodes before reading their names',()=>{
  for(const node of [secret,hidden]) Object.defineProperty(node,'aria-label',{get(){throw Error('read excluded label')}});
  assert.equal(inspect(secret,hidden).items.length,0);
 });
+test('draft text is never read through containers, labels, or label references',()=>{
+ for(const selector of ['textarea','[contenteditable]']){
+  const parent=new Control('DIV',{role:'dialog',querySelector:q=>q.includes(selector)?{}:null});
+  for(const prop of ['innerText','textContent'])
+   Object.defineProperty(parent,prop,{get(){throw Error('read nested draft')}});
+  const ref=new Control('INPUT',{'aria-labelledby':'name','aria-label':'Prompt',
+    ownerDocument:{getElementById:()=>parent}});
+  const wrapped=new Control('TEXTAREA',{labels:[parent],placeholder:'Notes'});
+  assert.deepEqual(Array.from(inspect(parent,ref,wrapped).items,i=>i.name),['','Prompt','Notes']);
+ }
+});
+test('inspection distinguishes mixed, selected, and pressed states',()=>{
+ const toggle=new Control('BUTTON',{'aria-checked':'mixed','aria-pressed':'false'});
+ const tab=new Control('BUTTON',{role:'tab','aria-selected':'true'});
+ const {items}=inspect(toggle,tab);
+ assert.equal(items[0].checked,'mixed');
+ assert.equal(items[0].pressed,false);
+ assert.equal(items[1].selected,true);
+});

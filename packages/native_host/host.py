@@ -6,11 +6,10 @@ import os
 from pathlib import Path
 import re
 import socket
-import struct
 import sys
-import uuid
 
 from juns_platform import require_platform
+from .bridge import MAX_CLIENTS, serve_clients
 from .registration import STORE_ID, write_manifest
 
 require_platform()
@@ -61,31 +60,15 @@ def serve():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         Path(SOCKET).unlink(missing_ok=True)
         server.bind(SOCKET)
-        server.listen(2)
-        import select
-        while True:
-            ready, _, _ = select.select([server, sys.stdin.buffer], [], [])
-            if sys.stdin.buffer in ready:
-                return
-            with server.accept()[0] as client:
-                client.settimeout(5)
-                try:
-                    request = json.loads(client.makefile("rb").readline(16384))
-                    key = uuid.uuid4().hex
-                    data = json.dumps({**request, "id": key}).encode()
-                    sys.stdout.buffer.write(struct.pack("=I", len(data)) + data)
-                    sys.stdout.buffer.flush()
-                    if not select.select([sys.stdin.buffer], [], [], 15)[0]:
-                        return
-                    header = sys.stdin.buffer.read(4)
-                    if len(header) != 4:
-                        return
-                    size, = struct.unpack("=I", header)
-                    if size > 1024 * 1024:
-                        return
-                    answer = json.loads(sys.stdin.buffer.read(size))
-                    if answer["id"] != key:
-                        return
-                    client.sendall(json.dumps(answer["reply"]).encode() + b"\n")
-                except (ValueError, OSError, KeyError):
-                    return
+        server.listen(MAX_CLIENTS)
+
+        def receive(client):
+            client.settimeout(5)
+            with client.makefile("rb") as stream:
+                line = stream.readline(16384)
+            if not line.endswith(b"\n"):
+                raise ValueError("Incomplete or oversized request")
+            return line
+
+        serve_clients(lambda: server.accept()[0], receive,
+                      lambda client, data: client.sendall(data + b"\n"))

@@ -1,14 +1,13 @@
 """Windows-only Chrome host registration and per-user named pipe."""
 import json
 import msvcrt
-from multiprocessing.connection import Client, Listener
+from multiprocessing.connection import Listener
 import os
 from pathlib import Path
-import queue
 import secrets
 import sys
-import threading
 import winreg
+from .bridge import serve_clients
 from .registration import write_manifest
 
 STATE = Path(os.environ["LOCALAPPDATA"]) / "JUNSBrowser"
@@ -40,19 +39,11 @@ def serve():
     STATE.mkdir(parents=True, exist_ok=True)
     for stream in (sys.stdin, sys.stdout):
         msvcrt.setmode(stream.fileno(), os.O_BINARY)
-    # A blocking pipe accept must not keep the host alive after Chrome exits.
-    replies = queue.Queue(maxsize=1)
 
-    def reader():
-        import struct
-        try:
-            while True:
-                size, = struct.unpack("<I", sys.stdin.buffer.read(4))
-                if size > 1048576:
-                    return
-                replies.put(json.loads(sys.stdin.buffer.read(size)), timeout=1)
-        finally:
-            os._exit(0)
+    def receive(client):
+        if not client.poll(5):
+            raise TimeoutError
+        return client.recv_bytes(16384)
 
     with (STATE / "lock").open("a+b") as lock:
         lock.seek(0)
@@ -63,17 +54,4 @@ def serve():
             tmp = SESSION.with_suffix(".tmp")
             tmp.write_text(json.dumps([address, secret.hex()]), encoding="ascii")
             tmp.replace(SESSION)
-            threading.Thread(target=reader, daemon=True).start()
-            while True:
-                with listener.accept() as client:
-                    if not client.poll(5):
-                        continue
-                    request = json.loads(client.recv_bytes(16384))
-                    key = secrets.token_hex(16)
-                    data = json.dumps({**request, "id": key}).encode()
-                    sys.stdout.buffer.write(len(data).to_bytes(4, "little") + data)
-                    sys.stdout.buffer.flush()
-                    answer = replies.get(timeout=15)
-                    if answer["id"] != key:
-                        return
-                    client.send_bytes(json.dumps(answer["reply"]).encode())
+            serve_clients(listener.accept, receive, lambda client, data: client.send_bytes(data))

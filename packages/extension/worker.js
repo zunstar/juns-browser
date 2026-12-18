@@ -12,7 +12,7 @@ function badge(tabId,text) {
 function publish() {
   const tabs=Array.from(grants,([id,g])=>({id,site:new URL(g.url).origin}));
   const state={tabs,received:!!port && received,paused,highlights,failure,counts:{...counts},history:[...history],
-    pending:Array.from(pending,task=>task.op)};
+    pending:Array.from(pending,({op,tabIds})=>({op,tabIds}))};
   for(const panel of panels) {
     try { panel.postMessage(state); } catch { panels.delete(panel); }
   }
@@ -80,20 +80,24 @@ function connect() {
     let reply;
     if(paused) reply={error:'JUNS Browser paused. Resume in the side panel and inspect again.'};
     else {
-      const task={op:operations.has(req.op)?req.op:'unknown'};
+      const task={op:operations.has(req.op)?req.op:'unknown',tabIds:[]};
       pending.add(task);
-      publish();
-      try { reply=await dispatch(req,chrome,highlights); }
+      try {
+        reply=await dispatch(req,chrome,highlights,ids=>{
+          task.tabIds=ids;
+          publish();
+        });
+      }
       catch {reply={error:'Check tab approval, site and snapshot. Inspect before retrying. Do not repeat a submission.'};}
       pending.delete(task);
       if(port!==link) return;
       const ok=!reply.error && reply.dispatched!==false;
       if(ok) counts[task.op]=(counts[task.op]||0)+1;
-      history.unshift({op:task.op,time:Date.now(),ok});
+      history.unshift({...task,time:Date.now(),ok});
       if(history.length>50) history.pop();
       publish();
     }
-    if(port===link) link.postMessage({id:req.id,reply});
+    if(port===link) link.postMessage({id:req.id,reply,parallelTabs:true});
   });
 }
 function openPanel(tab) {

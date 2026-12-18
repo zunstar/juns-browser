@@ -5,7 +5,7 @@ import {classify, dispatch, grants} from '../packages/extension/router.js';
 const flow='https://labs.google/fx/ko/tools/flow';
 const music='https://www.flowmusic.app/';
 const tabs=new Map([[2,{id:2,windowId:8,url:flow}],[3,{id:3,windowId:8,url:music}]]);
-const api={tabs:{get:async id=>tabs.get(id),create:async opts=>({id:4,...opts}),
+const api={tabs:{get:async id=>tabs.get(id),create:async opts=>{assert.equal(opts.active,false);return {id:4,...opts}},
  group:async ({tabIds})=>{assert.deepEqual(tabIds,[2,3]);return 7}},
  tabGroups:{update:async()=>{}},scripting:{executeScript:async opts=>opts.files?[]:[{result:{ok:true}}]}};
 const send=(params)=>dispatch({protocol:1,scope:'browser',...params},api);
@@ -22,7 +22,9 @@ test('only explicitly approved tabs, no implicit cross-product fallback',async()
  await assert.rejects(send({op:'inspect',tab:2}));
  grants.set(2,{url:flow,scope:'flow',epoch:'first'});
  grants.set(3,{url:music,scope:'music',epoch:'second'});
- assert.equal((await send({op:'tabs'})).tabs.length,2);
+ const directory=await send({op:'tabs'});
+ assert.equal(directory.tabs.length,2);
+ assert.equal(directory.siteGuard,true);
  await assert.rejects(send({op:'inspect',scope:'music',tab:2}));
  await assert.rejects(send({op:'inspect',protocol:2,tab:2}));
  assert.ok((await send({op:'inspect',scope:'flow'})).ok);
@@ -79,4 +81,38 @@ test('action outlines honor the user toggle and reduced motion',async()=>{
  globalThis.matchMedia=()=>({matches:true});
  inspect(true);
  assert.equal(outlines.length,1);
+});
+
+test('different tabs run in parallel, conflicting actions are never queued',async()=>{
+ grants.clear();
+ let finish;
+ const started=[];
+ const simulate={tabs:{get:async id=>({id,url:music})},scripting:{
+   executeScript:async ({target})=>{
+     started.push(target.tabId);
+     if(target.tabId===7 && started.length===1) await new Promise(resolve=>{finish=resolve});
+     return [{result:{dispatched:true}}];
+   }
+ }};
+ for(const id of [7,8]) grants.set(id,{url:music,scope:'music',epoch:String(id)});
+ const act=(tab,op='click')=>dispatch({protocol:1,scope:'browser',op,tab},simulate);
+ const first=act(7);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.ok((await act(8)).dispatched);
+ const conflict=await act(7,'fill');
+ assert.match(conflict.error,/busy/i);
+ const group=await dispatch({protocol:1,scope:'browser',op:'group',tabs:[8,7],title:'work'},simulate);
+ assert.match(group.error,/busy/i);
+ assert.deepEqual(started,[7,8]);
+ finish();
+ assert.ok((await first).dispatched);
+ await assert.rejects(act(7,'invalid'));
+ assert.ok((await act(7)).dispatched);
+});
+
+test('a product can require the origin it selected before dispatch',async()=>{
+ grants.clear();
+ grants.set(3,{url:music,scope:'music',epoch:'origin'});
+ await assert.rejects(send({op:'inspect',tab:3,expectedSite:'https://example.org'}));
+ assert.ok((await send({op:'inspect',tab:3,expectedSite:'https://www.flowmusic.app'})).ok);
 });

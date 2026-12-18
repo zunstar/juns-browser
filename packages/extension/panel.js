@@ -44,7 +44,7 @@ function render(){
  if(!state) return;
  const {tabs,paused,failure,counts,history,pending}=state;
  const current=tabs.find(item=>item.id===activeId);
- const status=failure?'error':paused?'paused':tabs.length?'ready':'idle';
+ const status=failure?'error':paused?'paused':current?'ready':'idle';
  put('status',t(status));
  put('local',state.received?t('local'):'LOCAL');
  by('local').className=state.received?'good':'';
@@ -70,10 +70,13 @@ function render(){
   by('tabs').replaceChildren(...(rows.length?rows:[make('li',t('empty'))]));
  }
  for(const op of ['inspect','click','fill']) put(op,String(counts[op]||0));
- put('busy',pending.length?t('busy')+' · '+t(pending[0]):'');
- const entries=history.map(({time,op,ok})=>{
+ const running=pending.map(({op,tabIds})=>t(op)+' '+tabIds.map(id=>'#'+id).join(' '));
+ put('busy',running.length?t('busy')+' · '+running.join(' / '):'');
+ const entries=history.map(({time,op,ok,tabIds=[]})=>{
   const row=make('li','');
-  row.append(make('span',t(op)),make('time',new Date(time).toLocaleTimeString([], {hour12:false})),
+  const label=make('span',t(op));
+  if(tabIds.length) label.append(make('small',tabIds.map(id=>'#'+id).join(' ')));
+  row.append(label,make('time',new Date(time).toLocaleTimeString([], {hour12:false})),
     make('small',t(ok?'ok':'failed'),ok?'good':'bad'));
   return row;
  });
@@ -83,8 +86,11 @@ function render(){
  put('pause',t(paused?'resume':'pause'));
  by('highlights').checked=state.highlights;
 }
+let selectionVersion=0;
 async function activeTab(){
+ const version=++selectionVersion;
  const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+ if(version!==selectionVersion) return;
  activeId=tab?.id;
  render();
 }

@@ -38,7 +38,9 @@ export function operate({op, snapshot, index, text, scope, delta}, approvedUrl, 
   const nodes = [];
   const list = listPageElements(150, nodes);
   const item = list.items[nodes.indexOf(el)];
-  if (!item || item.disabled || item.name !== state.items[index].name)
+  const previous = state.items[index];
+  if (!item || item.disabled || previous.disabled ||
+      ["name","kind","checked","expanded","selected","pressed"].some(key=>item[key]!==previous[key]))
     return failed("Control changed. Inspect again.",el);
   const r = el.getBoundingClientRect();
   const hit = el.getRootNode().elementFromPoint(r.x+r.width/2,r.y+r.height/2);
@@ -49,12 +51,16 @@ export function operate({op, snapshot, index, text, scope, delta}, approvedUrl, 
     return {dispatched:true};
   }
   if (op === "fill" && typeof text === "string" && text.trim() && text.length <= 2000) {
-    if (!el.isContentEditable && (!el.matches('textarea,input[type=text],input:not([type])') || el.readOnly))
-      return failed('Unsupported control',el);
-    el.focus();
     if (el.isContentEditable) {
+      // A page may redirect focus or replace the editor synchronously.
+      const focused = () => el.isConnected && el.isContentEditable &&
+        location.href===approvedUrl && el.getRootNode().activeElement===el;
+      if (!focused()) el.focus({preventScroll:true});
       const selection = getSelection();
+      if (!focused() || !selection) return failed('Editor lost focus. Inspect again.',el);
       selection.selectAllChildren(el);
+      if (!focused() || !el.contains(selection.anchorNode) || !el.contains(selection.focusNode))
+        return failed('Editor selection changed. Inspect again.',el);
       const dispatched=document.execCommand("insertText",false,text);
       mark(el,dispatched?'#4285ff':'#ff5252');
       return {dispatched};
