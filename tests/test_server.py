@@ -6,7 +6,8 @@ import re
 import unittest
 from unittest.mock import patch
 
-from packages.mcp import run, server
+with patch("juns_platform.require_platform"):
+    from packages.mcp import run, server
 from packages.mcp.run import Step
 from packages.protocol.client import HELP
 
