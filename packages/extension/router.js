@@ -1,83 +1,69 @@
-import {operate} from './operate.js';
+// Takes a request apart, checks it and passes it on.
+import {PROMPT,Refused,addressOf,checked,grants,isLocal,onlyIn} from './access.js';
+import {VERBS,act} from './act.js';
+import {answered} from './answers.js';
+import {capture} from './capture.js';
+import {FILES} from './inpage.js';
+import {runScripts} from './links.js';
+import {look} from './looks.js';
+import {operate,point} from './operate.js';
+import {settings} from './settings.js';
+import {PATIENCE,arrange,close,directory,open} from './tabs.js';
+import {changed,reserve} from './turns.js';
+import {hold} from './waiting.js';
+import {letGo} from './watch.js';
 
-export const grants = new Map();
-export function classify(url) {
-  let u;
-  try {u=new URL(url);} catch {return null;}
-  if (u.protocol!=='https:' || u.username || u.password) return null;
-  // Keep protocol 1 labels for older clients. New service routes belong in the apps.
-  if (u.origin==='https://labs.google' && /^\/fx\/(?:[\w-]+\/)?tools\/flow(?:\/|$)/.test(u.pathname)) return 'flow';
-  if (['https://www.flowmusic.app','https://flowmusic.google'].includes(u.origin)) return 'music';
-  return 'web';
-}
-
-async function checked(api,id,scope) {
-  const grant=grants.get(id);
-  if (!grant || (scope!=='browser' && scope!==grant.scope)) throw Error('Approve the requested tab first.');
-  const tab=await api.tabs.get(id);
-  if (grant!==grants.get(id) || tab.url!==grant.url || tab.pendingUrl)
-    throw Error('Tab changed. Reconnect.');
-  return {grant,tab};
-}
-
-// Reject overlapping work instead of replaying it after a pause or a navigation.
-const busy=new Set();
-async function reserve(ids,onTargets,run) {
-  if(!ids.every(id=>Number.isInteger(id) && grants.has(id))) throw Error('Tab not approved.');
-  onTargets(ids);
-  if(ids.some(id=>busy.has(id))) return {error:'Tab busy. No action was sent. Inspect again when idle.'};
-  for(const id of ids) busy.add(id);
-  try { return await run(); }
-  finally { for(const id of ids) busy.delete(id); }
-}
+const LONGEST={timeout:60000,pace:5000,typing:300,typed:2000};
+const inRange=(value,most)=>value===undefined || (Number.isInteger(value) && value>=0 && value<=most);
+const isText=value=>value===undefined || typeof value==='string';
+const TEXTS=['name','text','css','kind','value','url','gone','state'];
 
 export async function dispatch(req,api,highlight=false,onTargets=()=>{}) {
   const {op,scope}=req;
-  if(req.protocol!==1 || !['browser','flow','music'].includes(scope)) throw Error('Unsupported client.');
-  if(scope==='browser' && op==='tabs') {
-    const tabs=[];
-    for(const [id,g] of grants) {
-      tabs.push({tab:id,site:new URL(g.url).origin,scope:g.scope});
-    }
-    return {tabs,siteGuard:true};
-  }
-  if(scope==='browser' && op==='group') {
-    const ids=req.tabs;
-    if(!Array.isArray(ids) || ids.length<1 || ids.length>20 || typeof req.title!=='string' ||
-       !req.title.trim() || req.title.length>60 || new Set(ids).size!==ids.length) throw Error('Invalid group.');
-    return reserve(ids,onTargets,async()=>{
-      const targets=await Promise.all(ids.map(id=>checked(api,id,scope)));
-      if(targets.some(({tab,grant})=>tab.windowId!==targets[0].tab.windowId ||
-        tab.pinned || tab.groupId>=0 || grants.get(tab.id)!==grant)) throw Error('Use approved ungrouped tabs in one window.');
-      const group=await api.tabs.group({tabIds:ids});
-      if(targets.some(({tab,grant})=>grants.get(tab.id)!==grant)) throw Error('Approval revoked.');
-      await api.tabGroups.update(group,{title:req.title});
-      return {group};
-    });
+  if(req.protocol!==1 || !['browser','flow','music'].includes(scope)) throw new Refused('Unsupported client.');
+  if(scope==='browser') {
+    if(op==='tabs') return directory(api);
+    if(op==='group') return arrange(api,req,onTargets);
+    if(op==='close') return close(api,req,onTargets);
+    if(op==='open' && req.tab==null) return open(api,req,undefined,onTargets);
   }
   let id=req.tab;
   if (id==null && scope!=='browser') {
     const matches=[...grants].filter(([,g])=>g.scope===scope);
-    if(matches.length!==1) throw Error('Approve exactly one '+scope+' tab using JUNS Browser.');
+    if(matches.length!==1) throw new Refused('Approve exactly one '+scope+' tab using JUNS Browser.');
     id=matches[0][0];
   }
-  return reserve([id],onTargets,async()=>{
-    const {tab,grant}=await checked(api,id,scope);
-    if(grants.get(id)!==grant) throw Error('Approval revoked.');
-    if(req.expectedSite!==undefined && new URL(grant.url).origin!==req.expectedSite)
-      throw Error('Approved site changed.');
-    if (scope==='browser' && op==='open') {
-      if(!classify(req.url)) throw Error('Only HTTPS URLs without credentials are supported.');
-      const created=await api.tabs.create({windowId:tab.windowId,url:req.url,active:false});
-      onTargets([created.id]);
-      return {tab:created.id,approved:false};
+  return reserve(api,[id],req,onTargets,()=>answered(api,id,req,async(api,turn)=>{
+    const until=Date.now()+PATIENCE;
+    if(scope==='browser' && op==='act') {
+      if(!VERBS.has(req.do) || !Object.entries(LONGEST).every(([name,most])=>inRange(req[name],most)) ||
+         !TEXTS.every(name=>isText(req[name])) || !(req.key===undefined || (isText(req.key) && /^\S+$/.test(req.key)))) throw new Refused('Unknown operation.');
+      return act(api,id,req,highlight,turn);
     }
-    if(!['inspect','click','fill','scroll'].includes(op)) throw Error('Unknown operation.');
+    if(scope==='browser' && op==='capture') return capture(api,id,req,until);
+    if(scope==='browser' && op==='read') {
+      const {dispatched,waiting,...seen}=await look(api,id,{...req,do:'read'},until);
+      return waiting ? {error:waiting} : seen;
+    }
+    const {grant}=await checked(api,id,scope,until);
+    if(grants.get(id)!==grant) throw new Refused(changed(id));
+    if(req.expectedSite!==undefined && new URL(grant.url).origin!==req.expectedSite)
+      throw new Refused('Approved site changed.');
+    if (scope==='browser' && op==='open') return open(api,req,id,onTargets);
+    if(!['inspect','click','fill','scroll'].includes(op)) throw new Refused('Unknown operation.');
     const target={tabId:id};
-    if(op==='inspect') await api.scripting.executeScript({target,files:['elements.js']});
-    if(grants.get(id)!==grant) throw Error('Approval revoked.');
-    const [result]=await api.scripting.executeScript({target,func:operate,args:[req,grant.url,grant.epoch,highlight]});
-    if(grants.get(id)!==grant || !result?.result) throw Error('Tab changed. Inspect again.');
-    return result.result;
-  });
+    if(op==='inspect') await api.scripting.executeScript({target,files:FILES});
+    else {
+      await letGo(api,[id]);
+      if(settings.pace) {
+        if(highlight && op!=='scroll') await api.scripting.executeScript({target,func:point,args:[req.snapshot ?? '',req.index ?? -1,op==='fill'?'#4285ff':'#ffca28',settings.pace+350]});
+        if(!await hold(settings.pace,id,grant)) throw new Refused(changed(id));
+      }
+    }
+    if(grants.get(id)!==grant) throw new Refused(changed(id));
+    turn.sent=op!=='inspect';
+    const [result]=await api.scripting.executeScript({target,func:operate,args:[req,addressOf(grant.url),grant.epoch,highlight,isLocal(grant.url),Date.now()+PROMPT,onlyIn(grant)]});
+    if(grants.get(id)!==grant || !result?.result) throw new Refused('The page changed.');
+    return runScripts(api,id,scope,result.result);
+  }));
 }

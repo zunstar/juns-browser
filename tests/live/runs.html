@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>실행 결과</title>
+<p id="log">준비됨</p>
+<script>if(location.search==='?broken') missing.toString();</script>
+<!-- The server sends these again after every change, and it does not agree to all of them. -->
+<div id="agrees"></div>
+<div id="refuses"></div>
+<p><button role="switch" id="kept" aria-label="다시 뜨며 켜지는 스위치">켜기</button> <button role="switch" id="lost" aria-label="다시 뜨며 안 켜지는 스위치">켜기</button></p>
+<!-- The answer to a form shows on the next page, one part of it only for a moment. -->
+<form><input type="hidden" name="sent"><button>폼 보내기</button></form>
+<ul><li><label><input type="checkbox" id="task"> 끝내면 사라지는 일</label></li></ul>
+<p><button id="mail">모두에게 알리기</button> <button id="window1">창으로 말하기</button> <button id="folder">새 폴더</button> <button id="rename">이름 바꾸기</button> <button id="erase">지우기</button> <button id="later">나중에 묻기</button> <button id="toast">잠깐 말하기</button></p>
+<!-- The status line keeps the answer to the last save. This one fails a little later. -->
+<p><label>이름 <input id="who" value="김"></label> <button id="save">저장하기</button> <span id="state" role="status">저장됨</span> <span id="busy"></span></p>
+<!-- The choices of the second list come from a server. -->
+<p><label>시 <select id="city"><option>고르세요<option>부산</select></label> <label>구 <select id="town"><option>고르세요</select></label> <button disabled>꺼진 단추</button></p>
+<div id="pane" style="height:100px;overflow:auto"><p style="height:1000px;margin:0">긴 칸</p></div>
+<script>
+const say=text=>{ log.textContent=text; };
+function draw(row,name,agrees,on=false) {
+  row.innerHTML=`<label><input type="checkbox" ${on ? 'checked' : ''}> ${name}</label>`;
+  row.querySelector('input').onclick=event=>{ event.preventDefault(); setTimeout(()=>draw(row,name,agrees,agrees),500); };
+}
+draw(agrees,'새로 그려지며 켜지는 상자',true);
+draw(refuses,'새로 그려지며 안 켜지는 상자',false);
+for(const one of [kept,lost]) {
+  one.ariaChecked=String(one===kept && sessionStorage.getItem('saved')==='kept');
+  one.onclick=()=>setTimeout(()=>{ sessionStorage.setItem('saved',one.id); location.reload(); },500);
+}
+task.onclick=()=>task.closest('li').remove();
+mail.onclick=()=>say('편지 보냄');
+window1.onclick=()=>setTimeout(()=>alert('신청되었습니다'),300);
+folder.onclick=()=>say('폴더 '+prompt('새 폴더의 이름'));
+rename.onclick=()=>say('이름 '+prompt('새 이름','계약서'));
+let erased=0;
+erase.onclick=()=>say(confirm('지울까요?') ? '지움 '+(++erased) : '안 지움');
+later.onclick=()=>setTimeout(()=>say('물은 답 '+confirm('계속할까요?')),400);
+const flash=(text,role='status')=>{ const box=document.body.appendChild(Object.assign(document.createElement('p'),{role,textContent:text})); setTimeout(()=>box.remove(),400); };
+city.onchange=()=>setTimeout(()=>town.add(new Option('해운대구')),700);
+toast.onclick=()=>setTimeout(()=>flash('주소를 복사했습니다'),200);
+if(location.search==='?sent=') addEventListener('load',()=>setTimeout(()=>flash('이미 쓰는 이름입니다','alert'),300));
+// Many pages show such a hint only when the answer takes longer.
+save.onclick=()=>{
+  setTimeout(()=>{ busy.textContent='보내는 중'; },Number(save.dataset.hint));
+  setTimeout(()=>{ busy.textContent=''; say('저장하지 못했습니다'); },1100);
+};
+save.dataset.hint=500;
+</script>
+</html>

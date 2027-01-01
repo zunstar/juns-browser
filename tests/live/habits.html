@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>습관</title>
+<style>body{margin:16px;font:15px sans-serif} p{margin:8px 0} [contenteditable]{display:inline-block;min-width:80px;border:1px solid} [popover]{inset:auto;top:0;left:700px;margin:0} iframe{height:40px;vertical-align:middle}</style>
+<!-- What pages do with events. "later" stands for a framework, which keeps its state and draws after the event. -->
+<script>
+ const later=queueMicrotask, state={cell:'옛 값',open:false,on:false,query:'서울',at:0};
+ const say=(id,text)=>{document.getElementById(id).value+=text+' '};
+</script>
+<p><input id="top" aria-label="맨 위"></p>
+<p><input id="cell" value="옛 값" onblur="const {value}=this;later(()=>{state.cell=value})"> <button id="save" onclick="say('saved',state.cell)">저장</button> <output id="saved"></output></p>
+<p><input id="menu" onfocus="later(()=>{state.open=true})" onclick="const {open}=state;later(()=>{state.open=!open;say('opened',state.open)})"> <output id="opened"></output> <button id="toggle" onclick="const {on}=state;later(()=>{state.on=!on;toggle.textContent=state.on})">false</button></p>
+<p><input id="city"> <button id="hint">부산</button> <output id="chosen"></output></p>
+<p><input id="count" value="1" oninput="if(this.value==='') this.value=1"> <input id="caret" value="옛 글" onfocus="setTimeout(()=>this.setSelectionRange(9,9))"></p>
+<p id="code"></p><p id="card"></p>
+<p><input id="title"> <span id="body" contenteditable>글</span> <input id="after"> <iframe id="frame" srcdoc="<input id=inner>"></iframe> <video id="film" controls width="60" height="20"></video> <button id="beyond">끝</button></p>
+<p><button id="more">더 보기</button> <input id="next"></p>
+<p><input id="search" type="search" value="찾던 글" oninput="say('found','['+this.value+']')"> <output id="found"></output> <input id="level" type="range" min="0" max="50" value="20"></p>
+<p><button id="opener" popovertarget="hint2">도움말</button> <span id="outside">바깥</span></p><div id="hint2" popover><button id="inside">안쪽</button> <input id="seek" type="search"></div>
+<p><button id="tool">굵게</button> <output id="heard"></output> <span id="bold" onmousedown="event.preventDefault()" onclick="say('styled',document.activeElement.id)">기울임</span> <output id="styled"></output> <span id="slot"><button id="once" onclick="say('counted','한 번');this.remove()" ondblclick="say('counted','두 번')">한 번만</button></span> <output id="counted"></output></p>
+<!-- Libraries keep a hint while the pointer may be on its way to it from where it left. They begin to listen a moment later. -->
+<p><button id="tip" onpointerenter="hinted.hidden=false" onpointerleave="const {clientX:x}=event;setTimeout(()=>document.addEventListener('pointermove',({clientX})=>{hinted.hidden=Math.abs(clientX-x)>5},{once:true}))">도움</button> <span id="hinted" hidden>도움말</span> <span id="aside" style="margin-left:80px">옆</span></p>
+<p id="row"><button id="edit">고치기</button></p><output id="edited"></output>
+<p><input id="jump"> <button id="go" onclick="say('went','감')">가기</button> <output id="went"></output></p>
+<form onsubmit="say('sent',state.query);return false"><input id="query" onkeydown="if(event.key==='Enter') later(()=>{state.query='서울 타워'})"></form><output id="sent"></output>
+<p><input id="note" onchange="say('changed',this.value)"> <output id="changed"></output> <select id="size" onfocus="say('sized','옴')" onblur="say('sized','감')" onchange="say('sized',this.value)"><option>작게<option>크게</select> <output id="sized"></output></p>
+<!-- Fields that know whether the cursor came, and fields that take digits only. -->
+<p><input id="ready" onfocus="later(()=>{state.ready='준비'})" oninput="say('readied',state.ready)" onkeydown="if(event.key==='ArrowDown') say('readied','아래 '+state.ready)"> <output id="readied"></output> <span id="fresh" contenteditable onfocus="later(()=>{this.textContent=''})">내용 입력</span>
+ <input id="digits" onkeydown="if(!/\d/.test(event.key)) event.preventDefault()"> <input id="ones" onkeypress="return /\d/.test(event.key)"> <input id="seen" onfocus="say('visits','옴')" onblur="say('visits','감')"> <output id="visits"></output> <input id="memo" onchange="say('noted',this.value)"> <output id="noted"></output></p>
+<!-- What Enter sends, and what it does not. -->
+<form onsubmit="say('posted',state.name);return false"><input id="who" onchange="const {value}=this;later(()=>{state.name=value})"></form><form onsubmit="say('posted','막지 못함');return false"><input id="guard" onkeydown="if(event.key==='Enter') event.preventDefault()"></form>
+<form onsubmit="say('posted','둘');return false"><input id="left"><input id="right"></form><form onsubmit="say('posted','날짜');return false"><input type="date" id="day"></form><form onsubmit="say('posted','글과 날짜');return false"><input id="both"><input type="date"></form><output id="posted"></output>
+<!-- Buttons that tell a form what to do with it, just before it is sent. -->
+<form onsubmit="say('sent2',state.way);return false"><button id="keep" onclick="later(()=>{state.way='저장'})">저장</button> <button id="publish" onclick="later(()=>{state.way='발행'})"><b id="bolder">발행</b></button>
+ <button id="never" onclick="event.preventDefault()">막은 단추</button> <button id="quiet" onclick="event.stopPropagation();later(()=>{state.way='조용히'})">조용한 단추</button> <button id="spent" onclick="later(()=>{this.disabled=true;state.way='꺼진 뒤'})">꺼지는 단추</button> <button id="lost" onclick="later(()=>{this.remove();state.way='없어진 뒤'})">없어지는 단추</button></form><output id="sent2"></output> <output id="posts">0</output><x-post style="display:inline-block"></x-post>
+<!-- Keys on buttons, numbers, sliders and windows. -->
+<p><button id="hold" onkeydown="if(event.key===' ') event.preventDefault()" onclick="say('held','눌림')">잡기</button> <button id="slip" onkeydown="beside.focus()" onclick="say('held','미끄럼')">미끄럼</button> <button id="beside" onclick="say('held','옆')">옆</button> <output id="held"></output>
+ <input type="number" id="free" step="any" value="0"> <input type="number" id="blank" step="any"> <input type="number" id="five" step="5" value="5"> <input type="number" id="fixed" readonly value="1"> <input type="range" id="plain"> <input type="range" id="high" min="100" max="200"></p>
+<p><button id="opens" onclick="under.showModal()">창</button></p><dialog id="over"><button>위</button></dialog><dialog id="under"><button id="again" onclick="over.showModal()">한 창 더</button></dialog>
+<!-- Stops of the Tab key. --><p id="stops"><button id="before">앞</button><span><form><input type="radio" name="r" id="r1" checked><input type="radio" name="r" id="r2" disabled><input type="radio" name="r" id="r3"><input type="radio" name="r" id="r4"></form><form><input type="radio" name="r" id="r5"></form><input type="radio" id="r6"><input type="radio" id="r7"><input type="radio" name="s" id="s1"><input type="radio" name="s" id="s2"><input type="radio" name="t" id="t1"><input type="radio" name="t" id="t2" checked></span><button id="past">지나서</button>
+<iframe id="ranks" srcdoc="<button id=c>다</button><button id=b tabindex=2>나</button><button id=a tabindex=1>가</button><button tabindex=-1>안 섬</button><span contenteditable tabindex=-1>안 섬</span><span contenteditable id=d>라</span>"></iframe><button id="final">끝</button></p>
+<script>
+ // Some pages send every form themselves, before the form hears of it.
+ document.addEventListener('submit',()=>{posts.value=Number(posts.value)+1},true);
+ customElements.define('x-post',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML='<form><button>속에서 보내기</button></form>'; const form=this.shadowRoot.firstChild; form.firstChild.onclick=()=>later(()=>{state.way='속에서'}); form.onsubmit=()=>{say('sent2',state.way);return false};}});
+ // A list that goes away as soon as its field is left. Only a press that keeps the focus can choose there.
+ city.onfocus=()=>{hint.hidden=false}; city.onblur=()=>later(()=>{hint.hidden=true}); hint.onclick=()=>say('chosen','부산');
+ for(let n=0;n<3;n++) for(const [name,move] of [['late',(event,to)=>later(()=>to?.focus())],['index',(event,to)=>to?.focus()],['timer',(event,to)=>setTimeout(()=>to?.focus())]]) {
+  const box=Object.assign(document.createElement('input'),{id:name+n,maxLength:1,size:1});
+  box.oninput=event=>move(event,window[name+((name==='index' ? state.at : n)+1)]);
+  if(name==='index') box.onfocus=()=>{state.at=n};
+  document.getElementById(name==='index'?'card':'code').append(box);
+ }
+ // A menu at the end of the page that hands the focus back.
+ more.onclick=()=>{const item=Object.assign(document.createElement('button'),{textContent:'항목'}); document.body.append(item); item.focus(); item.onkeydown=event=>{if(event.key==='Tab') {more.focus();item.remove();}};};
+ for(const type of ['pointerdown','mousedown','pointerup','mouseup','click']) tool.addEventListener(type,event=>{if(type==='pointerdown') event.preventDefault(); say('heard',type);});
+ edit.onmouseenter=()=>{row.innerHTML='<button id="edit">고치기</button> 도구'; row.firstChild.onclick=()=>say('edited','고침');};
+ jump.onkeydown=event=>{if(event.key==='Enter') go.focus();};
+</script>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>찾기</title>
+<style>.styled input{visibility:hidden;position:absolute} .styled i{display:inline-block;width:20px;height:20px;background:#ccc}</style>
+<p id="log">준비됨</p>
+<!-- Frameworks put one caption into several text nodes, and wrap parts of a page in elements without a box. -->
+<div><button onclick="say('계정 지움')">계정 지우기</button> <button id="cart" onclick="say('장바구니 열림')"></button></div>
+<table><tr><td><a href="#kim" onclick="say('고객 열림')">김 고객</a></td><td><button id="orders" onclick="say('주문 열림')"></button></td></tr></table>
+<p>오늘만 담기 할인</p> <input type="submit" value="담기" onclick="say('담음')"> <p>오늘만 찾기 할인</p> <button aria-label="찾기" onclick="say('찾음')">?</button>
+<p>도움말 <span onclick="say('요금 열림')"><b>요금</b> 안내</span></p> <input type="button" value="입력칸 단추">
+<p id="greeting"></p> <p id="indented"></p>
+<div style="display:contents">바로 쓴 안내 <section><h2>결제 실패</h2><button onclick="say('다시 함')"><span style="display:contents">다시 시도</span></button></section></div>
+<x-bar style="display:contents"></x-bar> <x-bar style="display:contents">저장 도구</x-bar> <x-note style="display:contents" data-owner="host@example.com">쪽지 열기</x-note>
+바로 <b>적은</b> 안내
+<!-- States belong to the control around a text. -->
+<button role="tab" aria-selected="true"><span>계정</span></button> <a href="#now" aria-current="true"><span>지금 항목</span></a>
+<div role="checkbox" aria-checked="true" tabindex="0" onclick="this.ariaChecked=String(this.ariaChecked!=='true')"><span>기억하기</span></div>
+<ul role="tree"><li role="treeitem" aria-expanded="true"><span>폴더</span><ul role="group"><li role="treeitem"><span>파일</span></li></ul></li></ul>
+<label><input type="checkbox" disabled><span>못 고르는 상자</span></label>
+<label class="styled"><input type="checkbox" id="styled"><i></i> 꾸민 상자</label>
+<input type="checkbox" id="part" aria-label="일부만 고른 상자"> <div role="checkbox" aria-checked="mixed" tabindex="0">일부만 고른 줄</div>
+<details id="faq" open><summary><b>펼친 질문</b></summary>펼친 답</details>
+<!-- Not shown. -->
+<details><summary>접힌 질문</summary>접힌 답<button>접힌 단추</button><div style="display:contents">접힌 줄</div></details>
+<div class="menu" style="visibility:hidden">숨은 메뉴</div> <div style="visibility:hidden"><div style="display:contents">숨은 줄</div></div>
+<!-- Folded by its height alone, and words for screen readers. -->
+<button onclick="answer.style.maxHeight=answer.style.maxHeight==='0px' ? 'none' : '0px'">환불은 언제 되나요?</button><div id="answer" style="max-height:0;overflow:hidden"><p>사흘 걸립니다</p></div>
+<button onclick="say('창 닫힘')"><span style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">창 닫기</span>×</button> <a href="#cut" style="overflow:hidden;text-overflow:ellipsis">줄 안에 놓인 고리</a>
+<x-empty>끼우지 않은 글</x-empty> <x-tabs><b style="display:contents">감춘 탭의 글</b></x-tabs>
+<fieldset disabled><legend><button onclick="this.closest('fieldset').disabled=false">잠금 풀기</button></legend><input aria-label="잠긴 칸"></fieldset>
+<table><thead><tr><th colspan="2">기간</th><th>가격</th><th>재고</th></tr></thead><tbody><tr><td><input name="from"></td> <td><input name="to"></td><td><input name="price"></td><td><input name="stock"></td></tr></tbody></table>
+<table><tr><th>배송지</th> <td><select id="ship"><option>집<option>회사</select></td> <td>어제 <b>바꿈</b></td></tr><tr><th>요청 사항</th><td><textarea id="wish"></textarea></td></tr></table>
+<div role="checkbox" aria-checked="mixed" tabindex="0" onclick="this.ariaChecked=String(this.ariaChecked!=='true')">일부만 고른 묶음</div> <input type="button" aria-pressed="false" value="굵게" onclick="this.ariaPressed=String(this.ariaPressed!=='true')">
+<!-- Private values and drafts, spread over the page. -->
+<p class="mail"><span>john.doe</span><span>@example.com</span> 담당</p>
+<p class="phone">전화 <b>010</b>-<b>1234</b>-<b>5678</b></p>
+<p>예약은 010-<a href="/call">2345-6789</a> 또는 <a href="/mail">hong</a>@example.com <a href="/way">오시는 길</a></p>
+<p id="note" role="status"></p>
+<svg viewBox="0 0 9 9" width="9" height="9"><rect width="9" height="9"/></svg>
+<div data-replicated-value="아직 쓰는 비밀 초안"><textarea aria-label="편지">아직 쓰는 비밀 초안</textarea></div>
+<label id="grown"><input id="grows" aria-label="자라는 칸"></label> <iframe srcdoc="<p>안 보이는 틀의 글</p><button>안 보이는 틀의 단추</button>" style="width:0;height:0;border:0"></iframe>
+<div data-draft="편집기의 비밀 초안"><div contenteditable aria-label="따로 쓰는 글">편집기의 비밀 초안</div></div>
+<div contenteditable aria-label="본문">안녕 <span class="chip" contenteditable="false" tabindex="0">@김민수</span><button contenteditable="false" aria-label="언급 지우기">x</button></div>
+<script>
+ const log=document.getElementById('log'), say=text=>{log.textContent=text};
+ cart.append('장바구니 (','3',')');
+ part.indeterminate=true;
+ // Some pages size a field by a copy of its text.
+ grown.dataset.grown=grows.value='자라는 칸의 초안';
+ orders.append('주문 ','2','건 보기');
+ greeting.append('안녕하세요, ',Object.assign(document.createElement('b'),{textContent:'김'}),' 님');
+ indented.append(' '.repeat(500),Object.assign(document.createElement('b'),{textContent:'들여'}),' 쓴 글');
+ customElements.define('x-bar',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML='<button onclick="say(\'도구 눌림\')"><slot>기본 도구</slot></button>'}});
+ customElements.define('x-note',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML='<div onclick="say(\'쪽지 열림\')"><slot></slot></div>'}});
+ customElements.define('x-tabs',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML='<div hidden><slot></slot></div>탭'}});
+ customElements.define('x-empty',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML='<p>속 글</p><div style="display:contents">속 줄</div>맨 글'}});
+</script>

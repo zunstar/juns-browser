@@ -1,0 +1,11 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>입력</title><output id="log"></output>
+<div role="slider" tabindex="0" aria-label="소리" aria-valuenow="30">=</div>
+<script>const later=queueMicrotask, state={}, say=text=>{log.value+=text+' '};</script>
+<!-- Fields that take nothing, or not everything. -->
+<input aria-label="읽기 전용" readonly value="고정"> <input type="number" aria-label="수량"> <input type="color" aria-label="색"> <input aria-label="쿠폰" maxlength="5"> <input type="date" aria-label="날짜" value="2026-01-01"> <button>단추</button>
+<textarea aria-label="넘기는 글" oninput="landing.focus()"></textarea> <input id="landing" aria-label="받는 칸" onkeydown="if(event.key==='Enter') say('보냄')">
+<!-- Fields that write what was typed in another way. -->
+<textarea aria-label="대문자 글" oninput="this.value=this.value.toUpperCase()"></textarea> <input aria-label="금액" onblur="later(()=>{this.value='1,000'})">
+<select aria-label="섞인 목록"><option value="x">처음<option value="b">하나<option value="하나">하나 더<option value="c">셋</select>
+<select aria-label="단계 목록" oninput="const {value}=this;later(()=>{state.step=value})" onchange="say(state.step);later(()=>{state.kept='저장'})" onblur="say(state.kept)"><option>하나<option disabled>둘<option>셋<option>넷</select>
+<textarea aria-label="쪽지">한 줄</textarea> <span id="words" onkeydown="say('아래')" onkeypress="say('눌림')" onkeyup="say('위')">그냥 글</span>

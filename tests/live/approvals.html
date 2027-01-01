@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>승인 화면</title>
+<p id=log>준비됨</p><p id=said role=status></p>
+<a href="/slowly">느린 화면</a> <a target=_blank id=other>새 탭으로 열기</a>
+<button onclick="log.textContent='발송됨'">발송 처리</button> <button onclick="say('공유했습니다')">공유</button>
+<button role=switch aria-checked=false id=late onclick="setTimeout(()=>{this.ariaChecked='true'},2500)">늦은 스위치</button>
+<form method=post action="/approved" onsubmit="return confirm('12번 주문을 지울까요?')"><button>주문 지우기</button></form>
+<button onclick="alert('하나만 남아 하나를 담았습니다');location.href='/approved'">담기</button>
+<button onclick="setTimeout(()=>{alert('다른 곳으로 갑니다');location.href=away},400)">결제 화면으로</button>
+<button onclick="if(confirm('명단을 비울까요?')) setTimeout(()=>{log.textContent='비움'},300)">명단 비우기</button>
+<form method=post action="/approved" target=box onsubmit="notes.append(note.value+' ')"><input id=note aria-label="댓글"><button>댓글 저장</button></form><p id=notes></p><iframe name=box hidden></iframe>
+<a href="" id=again>같은 화면 다시</a>
+<iframe id=inner srcdoc="<meta charset=utf-8><button onclick=&quot;alert('틀에서 알림');location.href='/approved'&quot;>틀에서 담기</button>"></iframe>
+<script>
+  let away='https://elsewhere.example/';
+  other.href='/of/'+location.search.slice(1);
+  if(location.search==='?notice') alert('오늘은 쉽니다');
+  if(location.search==='?draft') addEventListener('beforeunload',event=>event.preventDefault());
+  const say=text=>{ said.textContent=text; setTimeout(()=>{ said.textContent=''; },700); };
+</script>

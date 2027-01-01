@@ -1,0 +1,56 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>자판</title>
+<style>body{margin:16px;font:15px sans-serif} p{margin:6px 0} form,fieldset{display:inline-block} [popover]{inset:auto;margin:0;padding:8px} dialog{margin:0} .box{height:40px;width:200px;overflow:auto;border:1px solid} .box p{height:90px} .gap{height:1500px} iframe{height:40px;width:120px}</style>
+<!-- What the keys of a page set off, where the cursor goes, and how menus and windows close. -->
+<script>
+ const say=(id,text)=>{document.getElementById(id).value+=text+' '};
+ const told=(id)=>{const {value}=document.getElementById(id); document.getElementById(id).value=''; return value;};
+ const cursor=()=>{let at=document.activeElement; for(let inner=at;inner;inner=(inner.shadowRoot || inner.contentDocument)?.activeElement) at=inner; return at.id || at.tagName;};
+ const component=(name,html,more)=>customElements.define(name,class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open',...more}).innerHTML=html;}});
+ // Where the cursor was after every key.
+ globalThis.trail=[]; const walked=()=>trail.splice(0).join(' ');
+ addEventListener('keyup',()=>trail.push(cursor()),true);
+</script>
+<!-- What Enter sets off besides a click. -->
+<form onsubmit="say('sent',new URLSearchParams(new FormData(this,event.submitter)));return false"><input type="search" id="find" name="word" onsearch="say('sent','찾기 '+this.value)" onchange="say('sent','바뀜')"> <select id="shop" name="shop"><option>강남<option>홍대</select> <select id="floors" name="floor" size="2"><option selected>1<option>2</select> <button id="act" name="act" value="find">조회</button></form>
+<input type="search" id="alone" onsearch="say('sent','홀로 '+this.value)"> <input type="search" id="locked" readonly value="고정" onsearch="say('sent','고정 '+this.value)"> <select id="free"><option>하나</select>
+<form onsubmit="say('sent','주문');return false"><input type="number" id="qty" value="1" onchange="say('sent','수량 '+this.value)"> <input type="range" id="wrap" max="5" value="1" onchange="say('sent','포장 '+this.value)"> <select id="size" onchange="say('sent','크기 '+this.value)"><option>1<option>2<option>3</select> <button>주문</button></form> <output id="sent"></output>
+<!-- Choices that a page does not offer now, and one that hands the cursor on. -->
+<p><button id="ways">앞</button><span id="choices"><input type="radio" name="way" id="w1" checked><span hidden><input type="radio" name="way" id="w2"></span><input type="radio" name="way" id="w3" style="visibility:hidden"><input type="radio" name="way" id="w4" inert><input type="radio" name="way" id="w5"><input type="radio" name="way" id="w6">
+ <input type="radio" name="pass" id="q1" checked><input type="radio" name="pass" id="q2" onfocus="q3.focus()"><input type="radio" name="pass" id="q3"> <input type="radio" name="pay" id="y1" hidden><input type="radio" name="pay" id="y2"><input type="radio" name="pay" id="y3"><input type="radio" name="pay" id="y4" hidden> <span hidden><input type="radio" name="box" id="z1" checked></span><input type="radio" name="box" id="z2"><input type="radio" name="box" id="z3"></span><button id="paid">뒤</button></p>
+<!-- Stops that hand the cursor on, like the edges of a layer and a list of tabs, one that lets it go, and one that a field takes the place of. -->
+<p><button id="coupon" onclick="layer.hidden=false;code.focus()">쿠폰</button> <span id="layer" hidden><i tabindex="0" onfocus="shut.focus()"></i><input id="code"><button id="shut">닫기</button><i tabindex="0" onfocus="code.focus()"></i></span>
+ <button id="ahead">앞</button> <span id="tabs" tabindex="0"><button tabindex="-1" id="t1">하나</button><button tabindex="-1" id="t2">둘</button></span> <a href="#free" id="lets" onfocus="this.blur()">놓는 고리</a> <button id="last">뒤</button> <button id="edits" onfocus="const field=document.createElement('input');field.id='edited';this.replaceWith(field);field.focus()">고칠 글</button> <button id="saves">저장</button></p>
+<!-- Menus: opened by command, one below another that stands before it in the code, and one of a component. -->
+<p><button id="more" commandfor="menu" command="toggle-popover">더 보기</button> <button id="also" popovertarget="menu">또 다른 단추</button> <x-menu id="shade" style="display:inline-block"><button id="put">끼운 단추</button></x-menu> <span id="beside">바깥</span> <button id="onward" onclick="toast.showPopover()">다음</button></p>
+<div id="low" popover style="top:300px;left:900px"><button id="sheet">엑셀</button> <button id="folds" popovertarget="low" popovertargetaction="hide">접기</button></div><div id="menu" popover style="top:300px;left:700px"><span id="words">메뉴의 글</span> <button id="export" popovertarget="low">내보내기</button> <button id="shuts" popovertarget="menu" popovertargetaction="hide">닫기</button> <button id="calls" onclick="document.getElementById('export').click()">대신 열기</button></div><div id="toast" popover="manual" style="top:300px;left:1100px">저장했습니다</div>
+<!-- Windows that say what closes them, and the usual ways to hear that one closed. -->
+<p><button id="must" onclick="terms.showModal()">약관</button> <button id="tip" onclick="help.show()">도움말</button> <button id="asks" onclick="ask.showModal()">물음</button> <button id="soon" onclick="ask.showModal();setTimeout(()=>ask.close('늦게'),100)">곧 닫히는 물음</button> <x-ask id="own" style="display:inline-block"></x-ask>
+ <button id="bare" onclick="plain.show();plain.open=false">표시만 떼기</button> <button id="hinted" popovertarget="hint">쪽지</button> <output id="ended"></output></p>
+<dialog id="terms" closedby="none" style="top:200px;left:700px"><button id="agree" onclick="terms.close()">동의</button></dialog><dialog id="help" closedby="any" style="top:400px;left:700px"><span id="advice">도움말의 글</span></dialog>
+<dialog id="ask" style="top:200px;left:700px"><form method="dialog"><button id="yes" value="예">예</button></form></dialog><dialog id="plain"></dialog><dialog id="hint" popover style="top:400px;left:900px">쪽지의 글</dialog>
+<!-- Where Tab goes on when nothing has the cursor. -->
+<p><a href="#content" id="skip">본문 바로가기</a> <button id="leads" onclick="location.hash='mid'">가운데로</button> <a href="#free" id="nav">메뉴</a></p>
+<div id="content"><span id="lead">본문의 글</span> <a href="#free" id="first">첫 고리</a> <span id="mid">가운데 글</span> <a href="#free" id="second">둘째 고리</a> <span id="items"></span><b id="holds" tabindex="0"></b> <button id="spent" onclick="this.disabled=true">더 보기</button> <button id="hides" onclick="this.hidden=true">접기</button> <button id="end">끝</button></div>
+<!-- Chips and frames that go away with the button in them, one giving the cursor back, chips that only lose it, and a message that comes last in the page. -->
+<p><x-chip id="g1"></x-chip> <x-chip id="g2"></x-chip> <x-chip id="g3" stays></x-chip> <x-chip id="g4"></x-chip> <x-chip id="g5" stays></x-chip> <x-chip id="g6"></x-chip> <iframe id="g7"></iframe> <button id="g8">사이</button> <iframe id="g9"></iframe> <iframe id="g0"></iframe> <button id="tells" onclick="document.body.insertAdjacentHTML('beforeend','<div id=note><button id=hears onclick=note.remove()>닫기</button></div>')">알림</button></p>
+<!-- The order of Tab: slots, hosts that are passed over or stand for themselves, boxes that scroll, frames, and numbers that change the order. -->
+<p><button id="begin">시작</button> <x-row><a href="#free" id="s1">하나</a> <b slot="late"><a href="#free" id="s2">둘</a></b></x-row> <x-row tabindex="-1"><a href="#free">안 섬</a></x-row> <x-lone tabindex="-1" id="lone" style="display:inline-block"></x-lone> <x-row tabindex="0" id="host"></x-row> <x-lead tabindex="0" id="lead2"></x-lead></p>
+<div class="box" id="terms1"><p>약관</p></div><div class="box"><p>약관 <button id="inbox">상자 속</button></p></div><div class="box" id="off1"><p>약관 <button disabled>꺼짐</button> <button hidden>숨음</button></p></div><div class="box" tabindex="-1"><p>약관</p></div><div class="box" id="wide1"><div style="width:600px">긴 줄</div></div>
+<p><iframe id="still" srcdoc="<p>글</p><script>addEventListener('keyup',()=>parent.trail.push('still'))</script>"></iframe> <iframe tabindex="-1" srcdoc="<button>안 섬</button>"></iframe> <button id="stop">마침</button></p>
+<p><button id="k3" tabindex="3">셋째</button> <span id="near">순서 곁의 글</span> <button id="k4" tabindex="4">넷째</button> <button id="k0">순서 없음</button></p>
+<script>
+ component('x-lone','<button id="lone1">혼자 선 단추</button>'); component('x-menu','<button id="opens" popovertarget="list">컴포넌트 메뉴</button><div id="list" popover style="inset:auto;margin:0;top:300px;left:500px"><slot></slot></div>');
+ component('x-ask','<button>속의 물음</button><dialog><button>끝</button></dialog>'); component('x-row','<button>가</button><slot name="late"></slot><slot></slot><button>나</button>'); component('x-lead','<button id="led">이끌린 단추</button>',{delegatesFocus:true});
+ for(const [n,row] of [...document.querySelectorAll('x-row')].entries()) for(const [m,one] of [...row.shadowRoot.querySelectorAll('button')].entries()) one.id='r'+n+m;
+ component('x-chip','<button></button>');
+ for(const chip of document.querySelectorAll('x-chip')) { const button=chip.shadowRoot.firstChild; button.id=chip.id+'b'; button.textContent='이름표 '+chip.id; button.onclick=()=>(chip.hasAttribute('stays') ? button : chip).remove(); }
+ for(const [frame,after] of [[g7,''],[g9,''],[g0,'tells.focus()']]) frame.srcdoc=`<button style="position:fixed;inset:0;width:100%" onclick="const {tells}=parent;frameElement.remove();${after}">틀 ${frame.id}</button>`;
+ tabs.addEventListener('focusin',event=>{if(event.target===tabs) t2.focus();});
+ const [asking,window2]=own.shadowRoot.children; asking.onclick=()=>window2.showModal(); window2.firstChild.onclick=()=>window2.close(); window2.onclose=()=>say('ended','속');
+ help.oncancel=()=>say('ended','그만'); help.onclose=()=>say('ended','도움말 닫힘'); ask.onclose=()=>say('ended','답 '+ask.returnValue); plain.onclose=hint.onclose=()=>say('ended','잘못 들음');
+ // Every key that was let go puts back what a press took away.
+ const refill=()=>{ items.innerHTML=['d1','d2','d3'].map(id=>`<span><button id="${id}">삭제</button></span> `).join(''); for(const button of items.querySelectorAll('button')) button.onclick=()=>button.parentNode.remove(); holds.innerHTML='<button id="empties" onclick="this.remove()">비우기</button>'; spent.disabled=hides.hidden=false; };
+ refill();
+ addEventListener('keyup',event=>{ if(event.key==='Tab') setTimeout(refill); });
+</script>
+</html>

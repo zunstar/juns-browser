@@ -42,7 +42,11 @@ button:disabled{opacity:.5;cursor:default}
 .good,#status.good{color:var(--green)}
 .bad,#status.bad{color:var(--red)}
 label{margin:12px 0}
-input{width:17px;height:17px;accent-color:var(--yellow)}
+input{width:17px;height:17px;accent-color:var(--yellow);flex:none}
+.option{justify-content:space-between;align-items:flex-start;gap:14px;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.option small{display:block;color:var(--dim)}
+.option input{margin:2px 0}
+select{font:inherit;font-size:13px;color:var(--type);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:5px 7px;min-height:30px;flex:none;cursor:pointer}
 footer{border-top:1px solid var(--line);flex-wrap:wrap}
 footer button{flex:1;min-height:42px;font-weight:650}
 #pause{background:var(--yellow);color:#171717;border:none}

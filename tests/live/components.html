@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>웹 컴포넌트</title>
+<p id="log">준비됨</p>
+<form onsubmit="event.preventDefault();log.textContent='폼 제출'"><x-button type="submit">저장</x-button></form>
+<x-button id="close"><svg width="10" height="10"></svg><span>닫기</span></x-button> <x-button id="pay">결제하기</x-button> <x-button id="all">선택한 상품 세 개를 지금 이 카드로 한꺼번에 결제하기 (취소는 고객센터에서만 됩니다)</x-button>
+<x-field label="이메일"></x-field> <x-field id="memo" label="메모" area></x-field>
+<x-check>새 소식 받기</x-check>
+<x-pair id="pair" role="button" tabindex="0" aria-label="둘 든 칸" style="display:block;width:400px" onclick="if(event.composedPath()[0]===this) log.textContent='빈 곳 눌림'"></x-pair>
+<x-button id="wide" style="display:block;width:400px">넓은 단추</x-button> <x-wrap id="wrap" style="display:inline-block"><button onclick="log.textContent='끼운 단추 눌림'">끼운 단추</button></x-wrap>
+<x-shelf id="shelf"><div style="height:10px"><p>선반의 처음</p></div><div style="height:2000px"></div><p>선반의 끝</p></x-shelf>
+<script>
+const inner=(host,html)=>Object.assign(host.attachShadow({mode:'open',delegatesFocus:true}),{innerHTML:html});
+customElements.define('x-button',class extends HTMLElement {
+  connectedCallback() {
+    inner(this,'<button type="button"><slot name="prefix"></slot><span><slot></slot></span></button>').querySelector('button').onclick=()=>{
+      if(this.getAttribute('type')==='submit') this.closest('form').requestSubmit(); else log.textContent=this.id+' 눌림';
+    };
+  }
+});
+customElements.define('x-pair',class extends HTMLElement {
+  connectedCallback() { inner(this,'<button>앞</button><button>뒤</button>'); }
+});
+customElements.define('x-wrap',class extends HTMLElement {
+  connectedCallback() { inner(this,'<div><slot></slot></div>'); }
+});
+customElements.define('x-shelf',class extends HTMLElement {
+  connectedCallback() { inner(this,'<div style="height:120px;overflow:auto"><slot></slot></div>'); }
+});
+customElements.define('x-field',class extends HTMLElement {
+  connectedCallback() {
+    inner(this,`<label><span>${this.getAttribute('label')}</span> ${this.hasAttribute('area')?'<textarea></textarea>':'<input>'}</label>`).querySelector('input,textarea').oninput=event=>{this.dataset.value=event.target.value;};
+  }
+});
+customElements.define('x-check',class extends HTMLElement {
+  connectedCallback() {
+    inner(this,'<label><input type="checkbox"><slot></slot></label>').querySelector('input').onchange=event=>{log.textContent='상자 '+event.target.checked;};
+  }
+});
+</script>

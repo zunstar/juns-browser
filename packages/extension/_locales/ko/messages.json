@@ -12,7 +12,7 @@
     "message": "JUNS Browser · 연결이 끊겼습니다. JUNS Browser MCP 서버를 시작한 뒤 다시 클릭하세요."
   },
   "unsupportedTitle": {
-    "message": "JUNS Browser · 로딩이 끝난 일반 HTTPS 탭에서 다시 시도하세요."
+    "message": "JUNS Browser · 로딩이 끝난 일반 HTTPS 탭이나 localhost 개발 화면에서 다시 시도하세요."
   },
   "pausedTitle": {
     "message": "일시정지됨 · 패널에서 재개하거나 아이콘을 클릭해 연결을 해제하세요."

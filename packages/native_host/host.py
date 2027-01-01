@@ -9,7 +9,7 @@ import socket
 import sys
 
 from juns_platform import require_platform
-from .bridge import MAX_CLIENTS, serve_clients
+from .bridge import serve_clients
 from .registration import STORE_ID, write_manifest
 
 require_platform()
@@ -60,7 +60,8 @@ def serve():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         Path(SOCKET).unlink(missing_ok=True)
         server.bind(SOCKET)
-        server.listen(MAX_CLIENTS)
+        # Callers that come together wait here. One that finds no room would hear that Chrome is not running.
+        server.listen(128)
 
         def receive(client):
             client.settimeout(5)

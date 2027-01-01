@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>줄과 카드</title>
+<style>.cards{display:flex;gap:8px}.card{border:1px solid;padding:8px}.line{display:flex;gap:8px}.line div{min-width:60px}</style>
+<p id="log">준비됨</p>
+<!-- The same button in every row, and rows without one. -->
+<table id="orders"><tr><th><input type="checkbox"><th>번호<th>상품<th>수량<th>연락처<th>상태<th></tr>
+<tr><td><input type="checkbox"><td>1013<td>러닝화 C<td><input type="number" value="1"><td>010-1234-5678<td>대기<td><a href="#receipt">영수증</a> <button>삭제</button></tr>
+<tr><td><input type="checkbox"><td>1012<td>러닝화 CC<td><input type="number" value="2"><td>010-1234-9999<td>완료<td><a href="#receipt">영수증</a></tr>
+<tr><td><input type="checkbox"><td>1011<td>겨울 장갑<td><input type="number" value="3"><td><td>완료<td><a href="#receipt">영수증</a> <button>삭제</button></tr>
+<tr><td><input type="checkbox"><td>101<td>등산 양말<td><input type="number" value="4"><td><td>대기<td><a href="#receipt">영수증</a> <button>삭제</button></tr></table>
+<div id="toast">1012번 주문을 완료했습니다</div>
+<!-- A row and an entry that also hold a button for the opposite. -->
+<table id="asked"><tr><td>최지우</td><td>접수 <button>접수 취소</button></td></tr></table><ul><li onclick="log.textContent='주문 77 열림'">주문 77 <button onclick="event.stopPropagation()">배송 중단</button></li></ul>
+<!-- Cards side by side. The one that is sold out has no button, so only the neighbour's is left. -->
+<div class="cards"><div class="card"><div>니트 모자</div><div>품절</div></div><div class="card"><div>방한 조끼</div><div><button>담기</button></div></div></div>
+<!-- Rows made of plain boxes. -->
+<div id="lines"><div class="line"><div>서울 창고</div><div>3개</div><div><button>옮기기</button></div></div><div class="line"><div>부산 창고</div><div>0개</div><div></div></div><div class="line"><div>대구 창고</div><div>7개</div><div><button>옮기기</button></div></div></div>
+<!-- A card that opens something as a whole, with a button of its own inside. -->
+<div id="goods"><div style="cursor:pointer;display:inline-block;border:1px solid" onclick="log.textContent='이불 열림'"><h3>겨울 이불</h3> <p>61,000원 <i hidden>숨은 할인</i></p><button aria-label="겨울 이불 찜하기" onclick="event.stopPropagation();log.textContent='찜함'">♡</button></div></div>
+<select id="sort" aria-label="정렬"><option>추천순<option>담당 010-1234-5678</select> <select id="year" aria-label="태어난 해"></select>
+<section><h2>받는 사람</h2><p>홍길동</p><button>고치기</button></section> <section><h2>배송지</h2><p>세종대로</p><button>고치기</button> <button>지도</button></section>
+<script>
+ const log=document.getElementById('log');
+ for(let n=1990;n<2020;n++) year.append(new Option(n));
+ document.addEventListener('click',({target})=>{ if(target.matches('table *,.card *,.line *,section *') && target.matches('button,a')) log.textContent=target.textContent+' '+(target.closest('tr')?.cells[1].textContent ?? target.closest('.card,.line,section').firstElementChild.textContent); });
+</script></html>

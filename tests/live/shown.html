@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>보이는 글</title>
+<style>
+ .row{display:flex;justify-content:space-between;width:320px}.price{display:flex;align-items:baseline}.price strong{font-size:22px}.badge{display:inline-flex;gap:4px}.pairs{display:grid;grid-template-columns:80px 1fr;width:320px}.column{display:flex;flex-direction:column}.mail{display:flex;width:160px}.mail .id{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tel{display:flex;gap:4px}
+ .drawer{position:fixed;top:0;left:0;bottom:0;width:200px;transform:translateX(-100%);transition:transform .2s;background:#eee}.drawer.open{transform:none}.cart{position:fixed;top:0;right:-320px;bottom:0;width:320px}.toast{position:fixed;left:40px;bottom:-80px}.bar{position:fixed;top:0;left:0;right:0;height:0}.bar p{margin:0}
+ .modal{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .2s;background:#fff}.modal.open{opacity:1;pointer-events:auto}td,th{border:1px solid #ccc;width:80px}pre,.said{border:1px solid;width:420px}.said{white-space:pre-wrap}.CodeMirror pre{white-space:pre-wrap}
+</style>
+<div class="bar"><p>고정된 알림줄</p></div><br>
+<!-- What stands side by side on one line. -->
+<div class="row"><span>상품 금액</span><span>30,000원</span></div><p class="price" id="price"><strong>34,000</strong><span>원</span></p><p class="badge">총 <b>3</b>건</p>
+<div class="pairs"><span>받는 분</span><span>홍길동</span><span>연락처</span><span>없음</span></div><div class="column"><span>위에 있는 줄</span><span>아래에 있는 줄</span></div>
+<div class="row"><section><h2>왼쪽 칸</h2><p>왼쪽 글</p></section><section><h2>오른쪽 칸</h2><p>오른쪽 글</p></section></div>
+<div role="grid"><div role="row" class="row"><div role="gridcell">1002</div><div role="gridcell">이영희</div><div role="gridcell">환불 요청</div></div></div>
+<table><tr><td>월</td><td>비어 있음</td><td>마감</td><td>비어 있음</td><td>비어 있음</td></tr><tr><td>화</td><td>마감</td><td>마감</td><td>마감</td><td>비어 있음</td></tr></table>
+<table><tr><td><div>공지사항</div><div>자료실</div></td><td><h1>서버 점검</h1><p>새벽 2시부터 점검합니다.</p><p>점검 중에는 주문을 받지 않습니다.</p></td></tr></table>
+<!-- An address and a number in parts, and names that only look like one. -->
+<div class="mail"><span class="id">cheolsu.kim</span><span>@example.com</span></div><div class="tel"><span>010</span><i>-</i><span>1234</span><i>-</i><span>5678</span></div><a class="mail" href="#kim"><b>younghee.lee</b><span>@example.com</span></a> <p>Run actions/checkout@v4, react@18.2.0, 주간 회의@3층</p>
+<!-- Lines that the text itself makes. -->
+<pre>12:01 INFO  server started
+12:04 INFO  GET /orders 200
+12:09 ERROR GET /orders/31 500
+
+12:14 INFO  <b>retry</b> 200</pre><div class="said">안녕하세요.
+주문 1001 배송이 언제 되나요?</div>
+<!-- Parts of numbers and words. -->
+<p>남은 글 <span id="left">10건</span></p><p>합계 <b id="sum">13,000원</b></p><p>상태 <span id="status">Unpaid</span></p><p>검수 <span id="tested">미완료</span></p>
+<!-- Beside the window, or not to be seen. -->
+<nav class="drawer" id="drawer"><a href="#in">로그인</a><p>서랍 속 안내</p><button onclick="drawer.classList.remove('open')">메뉴 닫기</button></nav><aside class="cart"><p>장바구니가 비어 있습니다</p></aside><div class="toast" role="status">담았습니다</div>
+<button onclick="drawer.classList.toggle('open')">전체 메뉴</button> <button onclick="modal.classList.add('open')">배송지 바꾸기</button> <nav><a href="#home" class="on">홈</a> <a href="#best">베스트</a></nav><nav><a href="#all" aria-current="page">전체 글</a> <a href="#mine">내 글</a></nav> <p id="plain">그냥 글</p>
+<div class="modal" id="modal"><div role="dialog" aria-label="배송지"><h2>배송지 고르기</h2><button onclick="modal.classList.remove('open')">창 닫기</button></div></div>
+<div class="CodeMirror"><textarea aria-label="본문" style="width:1px;height:1px"></textarea><pre>편집기에 쓰던 초안</pre></div>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>사건</title>
+<style>body{margin:16px;font:15px sans-serif} p,li,div{margin:6px 0}</style>
+<!-- Writes down every event that a component could listen to, the same way for a person and for JUNS Browser. -->
+<body id="ground"><p id="plain">그냥 글</p><ul id="menu"><li id="item"><a id="inner" href="#x">안쪽</a></li></ul>
+<input id="one" aria-label="하나" value="abc"> <input id="two" aria-label="둘" value="xy"> <textarea id="area" aria-label="글">xy</textarea>
+<div role="button" tabindex="0" id="role">역할 단추</div> <input type="checkbox" id="box" aria-label="상자">
+<form id="form" onsubmit="log.push('submit');return false"><input id="field" aria-label="폼 칸"><input type="checkbox" id="news" aria-label="폼 상자"><button id="send">보내기</button></form>
+<div><input type="radio" name="size" id="small" aria-label="작게" checked><input type="radio" name="size" id="middle" aria-label="중간" disabled><input type="radio" name="size" id="large" aria-label="크게"></div>
+<input type="number" id="amount" aria-label="수량" value="3" max="4"> <input type="range" id="level" aria-label="소리" value="50">
+<button id="opener" type="button" onclick="dialog.showModal()">창 열기</button> <button id="last">마지막</button>
+<dialog id="dialog" style="padding:40px"><button id="choose" type="button">고르기</button></dialog>
+<script>
+ const log=[];
+ const settles=/^(pointerdown|mousedown|pointerup|mouseup|click|dblclick|contextmenu|keydown|keypress|keyup|input|focusin)$/;
+ const types=['pointermove','mousemove','pointerover','pointerenter','pointerout','pointerleave','mouseover','mouseenter','mouseout','mouseleave','pointerdown','mousedown','pointerup','mouseup','click','dblclick','contextmenu','focus','focusin','blur','focusout','change','input','keydown','keypress','keyup','cancel','close'];
+ for(const el of document.querySelectorAll('[id]')) for(const type of types) el.addEventListener(type,event=>{
+  if(event.target!==event.currentTarget && !/enter|leave/.test(type)) return;
+  const {key,code,keyCode,charCode,detail,button,buttons,clientX,clientY,shiftKey,relatedTarget,composed,bubbles}=event;
+  log.push([el.id,type,...(key===undefined ? [] : [key,code,keyCode,charCode,shiftKey]),...(clientX===undefined ? [] : [detail,button,buttons,.../out|leave/.test(type) ? [] : [Math.round(clientX),Math.round(clientY)]]),relatedTarget?.id ?? '',composed,bubbles].join(' '));
+  // When a framework would draw. Chrome alone tells of a change on the way out of a field, and of a box that was ticked, in one go.
+  if(settles.test(type) && !['checkbox','radio'].includes(el.type)) queueMicrotask(()=>log.push('~'+type));
+ });
+</script>

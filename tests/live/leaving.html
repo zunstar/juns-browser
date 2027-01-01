@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>떠나는 것과 머무는 것</title>
+<!-- 떠나려는 순간에 페이지가 막아서, 한 화면에서 모두 눌러 볼 수 있다. -->
+<script>navigation.addEventListener('navigate',event=>event.preventDefault())</script>
+<ul id=leaves>
+  <li><a href="/next">링크</a>
+  <li><a href="/next#part">다른 화면의 자리</a>
+  <li><svg width=80 height=20><a href="/next"><text y=15>그림 링크</text></a></svg>
+  <li><button onclick="location.href='/next'">스크립트로 가는 단추</button>
+  <li><button onclick="location.reload()">새로고침 단추</button>
+  <li><form action="/next"><button>폼</button></form>
+  <li><form action="/next"><input name=action><input name=target><input name=method><button>칸 이름이 겹친 폼</button></form>
+  <li><form action="/next" target=_blank><button formtarget=_self>단추가 정한 폼</button></form>
+</ul>
+<ul id=stays>
+  <li><a href="#here">같은 화면의 자리</a>
+  <li><a href="mailto:kim@example.com">편지</a>
+  <li><a href="/next" download>받기</a>
+  <li><a href="/next" onclick="event.preventDefault()">막은 링크</a>
+  <li><a href="/next" onclick="event.preventDefault();history.pushState(0,'','/routed')">앱 안의 링크</a>
+  <li><form action="/next" onsubmit="event.preventDefault()"><button>막은 폼</button></form>
+  <li><form method=dialog><button>창의 폼</button></form>
+  <li><form action="/next" target=_blank onsubmit="this.target='nowhere-'"><button>다른 창의 폼</button></form>
+  <li><button>보통 단추</button>
+</ul>

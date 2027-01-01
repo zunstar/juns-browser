@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {classify, dispatch, grants} from '../packages/extension/router.js';
+import {readFileSync} from 'node:fs';
+import {runInThisContext} from 'node:vm';
+import {FILES} from '../packages/extension/inpage.js';
+import {classify,grants} from '../packages/extension/access.js';
+import {dispatch} from '../packages/extension/router.js';
 
 const flow='https://labs.google/fx/ko/tools/flow';
 const music='https://www.flowmusic.app/';
 const tabs=new Map([[2,{id:2,windowId:8,url:flow}],[3,{id:3,windowId:8,url:music}]]);
-const api={tabs:{get:async id=>tabs.get(id),create:async opts=>{assert.equal(opts.active,false);return {id:4,...opts}},
+const api={tabs:{get:async id=>tabs.get(id),query:async()=>[...tabs.values()],create:async opts=>{assert.equal(opts.active,false);tabs.set(4,{id:4,...opts});return tabs.get(4)},
  group:async ({tabIds})=>{assert.deepEqual(tabIds,[2,3]);return 7}},
  tabGroups:{update:async()=>{}},scripting:{executeScript:async opts=>opts.files?[]:[{result:{ok:true}}]}};
 const send=(params)=>dispatch({protocol:1,scope:'browser',...params},api);
@@ -51,10 +55,11 @@ test('revocation during inspection prevents injection',async()=>{
 test('one-use snapshots cannot cross approvals, scopes, or navigations', async()=>{
  const {operate}=await import('../packages/extension/operate.js');
  let clicks=0;
- const button={isConnected:true,getBoundingClientRect:()=>({x:0,y:0,width:4,height:4}),
-   getRootNode:()=>({elementFromPoint:()=>button}),contains:el=>el===button,
+ const button={isConnected:true,checkVisibility:()=>true,getClientRects:()=>[{x:0,y:0,width:4,height:4}],ownerDocument:{defaultView:{}},
+   getRootNode:()=>({elementsFromPoint:()=>[button]}),contains:el=>el===button,
    matches:()=>true,click:()=>clicks++};
  globalThis.location={href:flow};
+ for(const name of FILES) runInThisContext(readFileSync('packages/extension/'+name,'utf8'));
  globalThis.listPageElements=(_limit,nodes)=>{nodes.push(button);return {items:[{name:'test'}]};};
  const {snapshot}=operate({scope:'flow',op:'inspect'},flow,'epoch1');
  const request={op:'click',scope:'flow',snapshot,index:0};
@@ -69,7 +74,8 @@ test('one-use snapshots cannot cross approvals, scopes, or navigations', async()
 test('action outlines honor the user toggle and reduced motion',async()=>{
  const {operate}=await import('../packages/extension/operate.js');
  const outlines=[];
- const node={animate:frames=>outlines.push(frames[0].outline)};
+ const node={animate:frames=>outlines.push(frames[0].outline),getRootNode:()=>({})};
+ globalThis.getComputedStyle=()=>({display:'block'});
  globalThis.location={href:flow};
  globalThis.listPageElements=(_limit,nodes)=>{nodes.push(node);return {items:[{name:'Example'}]};};
  globalThis.matchMedia=()=>({matches:false});

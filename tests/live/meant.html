@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>무엇을 말하나</title>
+<style>
+ body{overflow-anchor:none} .veil{position:fixed;inset:0;background:#0006}.box{position:relative;margin:60px auto;width:300px;background:#fff;padding:12px}.pop{position:absolute;top:90px;left:40px;background:#fff;border:1px solid;padding:8px;z-index:9}
+ .aside{position:fixed;top:0;left:0;bottom:0;width:200px;background:#eee;transform:translateX(-100%)}.round{width:300px;overflow:hidden}.round div{display:flex;transform:translateX(-300px)}.round a{flex:0 0 300px}
+ .select{position:relative;width:160px;height:30px;display:flex;align-items:center;border:1px solid}.select .search{position:absolute;inset:0}.select input{width:100%;height:28px;opacity:0;border:0;padding:0;margin:0}.select .item{flex:1;position:relative}
+ .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pane{width:320px;overflow-x:auto}.pane table{width:700px;border-spacing:0}.pane td{white-space:nowrap}.drawn{position:relative;display:inline-block;width:20px;height:20px;border:1px solid}.drawn input,.drawn ins{position:absolute;opacity:0}.drawn ins{inset:0}.fixed{position:sticky;right:0;width:140px;min-width:140px;background:#eee}
+</style>
+<p id="log">준비됨</p>
+<!-- Says what it does only once the pointer is over it. -->
+<button onmouseenter="this.textContent='모두 삭제'" onmouseleave="this.textContent='보관 중'" onclick="log.textContent='모두 지움'">보관 중</button>
+<label onmouseenter="this.lastChild.textContent='약관에 모두 동의'" onmouseleave="this.lastChild.textContent='보기 설정'"><input type="checkbox" onchange="log.textContent='동의함'"> <span>보기 설정</span></label>
+<!-- Names inside others that say the opposite or something else. -->
+<p onclick="say(event.target.textContent)"><button>비활성화</button> <button>알림 받기 해제</button> <button>Following</button> <button>Cancel order</button> <button>임시저장</button> <a href="#shop">저장소 목록</a> <button>공개로 바꾸기</button> <span>비공개</span></p>
+<!-- A window and its dark layer lie apart in the page, and both scroll with it. -->
+<p><button onclick="say('뒤의 마침')">마침</button> <button onclick="shade.hidden=sheet.hidden=false">종이 띄우기</button></p>
+<div id="shade" hidden style="position:absolute;top:0;left:0;width:100%;height:3000px;background:#0004;z-index:20"></div>
+<div id="sheet" hidden style="position:absolute;top:140px;left:60px;background:#fff;padding:12px;z-index:21"><button onclick="say('앞의 마침');shade.hidden=sheet.hidden=true">마침</button></div>
+<!-- What a person has to type. -->
+<form onsubmit="return false"><label>비밀번호 <input id="pass" type="password"></label> <button type="button" onclick="pass.type=pass.type==='text' ? 'password' : 'text'">비밀번호 보기</button> <label>비밀번호 힌트 <input id="hint"></label> <input id="pin" placeholder="결제 비밀번호" style="-webkit-text-security:disc"> <label>새 암호 확인 <input id="again" name="passwd2"></label> <label>메모지 <input id="turns" oninput="this.type='password'"></label>
+<label>카드번호 <input id="card" autocomplete="cc-number"></label> <label>포인트 카드번호 <input id="point"></label> <label>첨부 <input type="file"></label></form>
+<!-- Captions beside fields that also have a hint inside. -->
+<table><tr><th>이메일 주소</th><td><input id="mail"></td></tr><tr><th>주소</th><td><input id="street" placeholder="도로명, 건물 번호"></td></tr><tr><th>휴대폰</th><td><input id="phone" placeholder="- 없이 입력"></td></tr><tr><th>팩스</th><td><input id="fax" title="- 없이 입력"></td></tr>
+<tr><th>배송지</th><td><input id="zip" placeholder="우편번호"> <input id="more" placeholder="상세 주소"></td></tr></table><dl><dt>담당자</dt><dd><input id="owner" placeholder="이름을 적으세요"></dd></dl>
+<!-- Only one of each pair can take the step. -->
+<form onsubmit="say('검색함 '+words.value);return false"><input id="words" type="search" placeholder="검색"><button>검색</button></form>
+<label>소식 <input id="news"></label> <label><input type="checkbox" id="letter"> 소식 받기</label> <label>지점 <select id="branch"><option>서울<option>부산</select></label> <button type="button" onclick="say('지점 찾기')">지점 찾기</button>
+<h2>로그인</h2> <button onclick="say('로그인함')">로그인</button>
+<!-- Copies that nobody sees. -->
+<header><a href="/in">들어가기</a></header><nav class="aside"><a href="/in">들어가기</a></nav>
+<div class="round"><div><a href="#c" onclick="say('앞 사본')">가을 신상</a><a href="#a" onclick="say('여름')">여름 세일</a><a href="#c" onclick="say('가을')">가을 신상</a><a href="#a" onclick="say('뒤 사본')">여름 세일</a></div></div>
+<p><a href="/goods/7"><img alt="등산 양말" width="20" height="20"></a> <a href="/goods/7">등산 양말</a></p>
+<!-- Lists of libraries. -->
+<label for="region">지역</label><div class="select" onmousedown="say('지역 목록 열림')"><span class="search"><input id="region" role="combobox" readonly aria-expanded="false"></span><span class="item">제주</span></div>
+<label for="grade">등급</label> <select id="grade" class="unseen" aria-hidden="true" tabindex="-1"><option>전체<option>단골</select><span role="combobox" aria-expanded="false" tabindex="0" style="border:1px solid">전체</span>
+<!-- Boxes that are drawn by the page. The last one refuses a press on the input itself. -->
+<p id="boxes"><input type="checkbox" id="none" style="display:none"><label for="none">숨긴 상자</label> <input type="checkbox" id="far" style="position:absolute;left:-9999px"><label for="far">멀리 둔 상자</label> <span class="drawn"><input type="checkbox" aria-label="그린 상자" onclick="event.preventDefault()"><ins onclick="const box=this.previousSibling;box.checked=!box.checked"></ins></span></p>
+<!-- Words that let the pointer through, and days of a calendar. -->
+<button onclick="say('자리 목록 열림')"><span style="pointer-events:none">자리를 고르세요</span></button> <button onclick="say('다음 쪽')" style="width:30px;height:24px;position:relative"><span class="unseen">다음 쪽으로</span></button> <a href="#off" style="pointer-events:none" onclick="say('꺼진 고리')">다음 단계</a>
+<table role="grid"><tr><td><button role="gridcell" onclick="say('11일')">11</button></td><td><button role="gridcell" onclick="say('12일')">12</button></td></tr></table>
+<div style="cursor:pointer;width:200px" onclick="say('요금제 고름')"><h3>요금제 A</h3><p>월 9,900원</p></div>
+<span onmouseenter="why.hidden=false"><button disabled>맡기기</button></span> <span id="why" hidden>필수 항목이 비어 있습니다</span>
+<!-- A link that comes to rest under a column that stays in place. -->
+<div class="pane"><table><tr><td>주문 1001<td style="width:300px">서울시 강남구<td><a href="#t" onclick="say('운송장 열림')">운송장</a><td class="fixed"><button>상세</button></tr></table></div>
+<!-- New orders come in at the top. -->
+<table><tbody id="orders"><tr><td><div style="width:90px">주문 21</div><td><button onclick="say(this.closest('tr').cells[0].textContent+' 접수')">접수</button></tr></tbody></table>
+<template id="window"><div class="veil"><div class="box" role="dialog"><p>품목 고치기</p><button onclick="document.body.insertAdjacentHTML('beforeend','<div class=pop>볼펜을 뺄까요? <button onclick=&quot;say(\'뺌\');this.parentNode.remove()&quot;>확인</button></div>')">빼기</button> <button onclick="say('창의 확인')">확인</button></div></div></template>
+<script>
+ const log=document.getElementById('log'), say=text=>{log.textContent=text};
+ const arrive=()=>orders.insertAdjacentHTML('afterbegin',orders.innerHTML.replace('주문 21','주문 22')), openWindow=()=>document.body.append(document.getElementById('window').content.cloneNode(true));
+ document.addEventListener('click',event=>{ if(event.target.closest('a')) event.preventDefault(); });
+</script></html>

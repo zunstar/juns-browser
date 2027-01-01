@@ -45,13 +45,14 @@ class HostSession(unittest.TestCase):
         finally:
             self.host.stdout.close()
 
-    def connect(self, tab=None):
+    def connect(self, tab=None, pause=0, **more):
         client = socket.socket(socket.AF_UNIX)
         self.addCleanup(client.close)
         client.settimeout(3)
         client.connect(str(self.sock))
+        time.sleep(pause)
         if tab is not None:
-            client.sendall(json.dumps(dict(protocol=1, scope='browser', op='inspect', tab=tab)).encode()+b'\n')
+            client.sendall(json.dumps(dict(protocol=1, scope='browser', op='inspect', tab=tab) | more).encode()+b'\n')
         return client
 
     def frame(self):
@@ -103,16 +104,45 @@ class HostSession(unittest.TestCase):
         self.reply(self.frame())
         self.assertEqual(json.loads(next_client.recv(4096)), {'tab':8})
 
-    def test_capacity_limit_rejects_without_delayed_dispatch(self):
+    def take_every_place(self):
         from packages.native_host.bridge import MAX_CLIENTS
         self.enable_parallel()
-        live = []
-        for tab in range(1, MAX_CLIENTS + 1):
-            client = self.connect(tab)
-            live.append((client, self.frame()))
+        return [(self.connect(tab), self.frame()) for tab in range(1, MAX_CLIENTS + 1)]
+
+    def test_capacity_limit_rejects_without_delayed_dispatch(self):
+        live = self.take_every_place()
         extra = self.connect(99)
         self.assertIn('busy', json.loads(extra.recv(4096))['error'])
         for client, msg in reversed(live):
             self.reply(msg)
             self.assertEqual(json.loads(client.recv(4096)), {'tab':msg['tab']})
         self.assertFalse(select.select([self.host.stdout], [], [], .1)[0])
+        self.assertIsNotNone(self.connect(9) and self.frame(), 'a place was not given back')
+
+    def test_a_client_that_is_turned_away_can_finish_writing_and_hears_why(self):
+        self.take_every_place()
+        silent = self.connect()
+        for pause in (0, .2):
+            self.assertIn('busy', json.loads(self.connect(99, pause).recv(4096))['error'])
+        silent.close()
+
+    def test_the_end_of_a_run_gets_through_when_every_place_is_taken(self):
+        self.take_every_place()
+        last = self.connect(3, op='act', do='finish')
+        msg = self.frame()
+        self.assertEqual((msg['do'], msg['tab']), ('finish', 3))
+        self.reply(msg)
+        self.assertEqual(json.loads(last.recv(4096)), {'tab':3})
+        self.assertIn('busy', json.loads(self.connect(99).recv(4096))['error'], 'it gave back a place that it never had')
+
+    def test_a_crowd_of_silent_clients_is_limited(self):
+        from packages.native_host.bridge import MAX_CLIENTS
+        self.enable_parallel()
+        crowd = [self.connect() for _ in range(5 * MAX_CLIENTS)]
+        self.assertIn('busy', json.loads(crowd[-1].recv(4096))['error'])
+        for one in crowd:
+            one.close()
+        time.sleep(.2)
+        client = self.connect(7)
+        self.reply(self.frame())
+        self.assertEqual(json.loads(client.recv(4096)), {'tab':7})

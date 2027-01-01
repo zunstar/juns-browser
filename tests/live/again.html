@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>되풀이</title>
+<p id=log>준비됨</p>
+<h2>줄 더하기</h2> <button id=add>줄 더하기</button> <span id=added></span>
+<button id=silent>더 불러오기</button> <span id=loaded></span>
+<button id=open>다음 쪽</button> <span id=sheet>1쪽</span>
+<button id=held>다음 표</button> <span id=table>표 1</span>
+<button id=late>늦은 쪽</button> <span id=slowly>늦은 1</span>
+<button id=last>남은 것 보기</button> <span id=rest></span>
+<div id=plain>펼치기</div> <span id=opened></span>
+<button id=asks>이름 더하기</button> <span id=names></span>
+<button id=blocked>치우기</button> <dialog id=notice>안내 <button onclick="notice.close()">닫기</button></dialog>
+<script>
+  // What comes from a server comes at its own pace. The timers of a page behind others run only once a second.
+  const presses = {}, on = (id, act) => document.getElementById(id).addEventListener("click", (event) => { presses[id] = (presses[id] || 0) + 1; act(event.target, presses[id]); });
+  const row = (text) => text + " ";
+  let sheets = 1, tables = 1;
+  on("add", () => { added.textContent += row("줄"); });
+  on("silent", async () => { await fetch("/after600"); loaded.textContent += row("묶음 " + (loaded.childElementCount + loaded.textContent.split("묶음").length)); });
+  on("open", async () => { sheet.textContent = "불러오는 중"; const mine = ++sheets; await fetch("/after400"); sheet.textContent = mine + "쪽"; });
+  on("held", async (button) => { button.disabled = true; await fetch("/after400"); table.textContent = "표 " + (++tables); button.disabled = false; });
+  on("late", async (button, count) => { await fetch("/after1700"); slowly.textContent = "늦은 " + (count + 1); });
+  on("last", async (button, count) => { button.disabled = true; await fetch("/after400"); rest.textContent += row("남은 " + (count * 2 - 1)) + row("남은 " + count * 2); if (count === 3) button.remove(); else button.disabled = false; });
+  on("plain", () => { opened.textContent += row("펼침"); });
+  on("asks", async (button) => { button.disabled = true; await fetch("/after400"); names.textContent += row(String(prompt("이름은?"))); button.disabled = false; });
+  on("blocked", (button, count) => { if (count === 2) notice.showModal(); });
+</script>

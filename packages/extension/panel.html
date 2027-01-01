@@ -28,13 +28,25 @@
 <ul id="tabs"></ul>
 </section>
 <section>
+<h2 data-t="options"></h2>
+<label class="option" for="pace"><span><span data-t="pace"></span><small data-t="paceHint"></small></span><select id="pace"></select></label>
+<label class="option" for="typing"><span><span data-t="typing"></span><small data-t="typingHint"></small></span><select id="typing"></select></label>
+<label class="option"><span><span data-t="keepSite"></span><small data-t="keepSiteHint"></small></span><input type="checkbox" id="keepSite"></label>
+<label class="option"><span><span data-t="allowCapture"></span><small data-t="allowCaptureHint"></small></span><input type="checkbox" id="capture"></label>
+<label class="option"><span><span data-t="highlights"></span></span><input type="checkbox" id="highlights"></label>
+</section>
+<section>
+<h2 data-t="sites"></h2>
+<ul id="sites"></ul>
+<p data-t="sitesHint"></p>
+</section>
+<section>
 <div class="line"><h2 data-t="activity"></h2><button id="clear" data-t="clear"></button></div>
 <div class="metrics"><div><strong id="inspect">0</strong><span data-t="checks"></span></div><div><strong id="click">0</strong><span data-t="clicks"></span></div><div><strong id="fill">0</strong><span data-t="fills"></span></div></div>
 <div id="busy" role="status"></div>
 <ul id="history"></ul>
 <p data-t="privacy"></p>
-</section>
-<label><input type="checkbox" id="highlights"><span data-t="highlight"></span></label></div>
+</section></div>
 </main>
 <footer><button id="pause" disabled data-t="pause"></button><button id="stop" disabled data-t="stop"></button></footer>
 </body></html>

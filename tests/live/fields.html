@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>칸</title>
+<p id="log">준비됨</p>
+<!-- Handlers that tell keys apart by their numbers. -->
+<input aria-label="숫자 칸" onkeypress="return event.charCode>=48&&event.charCode<=57">
+<input aria-label="회사 이름" onkeydown="if([33,34,35,36,37,38,39,40,46].includes(event.keyCode)) event.preventDefault()">
+<input aria-label="지우는 칸" value="12" onkeypress="if(!/[0-9]/.test(event.key)) event.preventDefault()">
+<div id="editor" contenteditable aria-label="본문" onkeydown="if(event.key==='/') menu.focus()">긴 초안</div><div id="menu" tabindex="-1">메뉴</div>
+<div id="own" contenteditable aria-label="스스로 쓰는 편집기" onbeforeinput="event.preventDefault();this.append(event.data ?? '')"></div>
+<div contenteditable aria-label="커서를 지우는 편집기" onkeydown="getSelection().removeAllRanges()"></div> <input aria-label="커서를 지우는 칸" onkeydown="getSelection().removeAllRanges()">
+<button onmousedown="this.disabled=true" onclick="log.textContent='꺼진 단추 눌림'">누르면 꺼지는 단추</button>
+<!-- Arrow keys that choose what gets the focus, as long as the key is held. -->
+<div role="radiogroup" onkeydown="if(event.key==='ArrowDown') {this.held=true;setTimeout(()=>big.focus(),0);}" onkeyup="this.held=false"><span role="radio" aria-checked="true" tabindex="0">작은 것</span> <span role="radio" aria-checked="false" tabindex="-1" id="big" onfocus="if(this.parentNode.held) this.ariaChecked='true'">큰 것</span></div>
+<!-- Fields that take no text key by key, or not all of it. -->
+<input type="date" aria-label="날짜" value="2026-01-01"> <input type="color" aria-label="색" value="#112233"> <input aria-label="쿠폰" maxlength="5"> <input type="number" aria-label="숫자만"> <input type="number" aria-label="무게" step="any" value="1.5" max="3">
+<span id="code"><input maxlength="1" aria-label="첫 자리"><input maxlength="1"><input maxlength="1"></span>
+<input aria-label="전화 틀" oninput="const n=this.value.replace(/\D/g,'');this.value=n.length>3?n.slice(0,3)+'-'+n.slice(3):n">
+<select aria-label="달"><option value="0">1<option value="1" disabled>2<option value="2">3</select>
+<input aria-label="값을 외우는 칸" value="처음" onfocus="this.old=this.value" onblur="if(this.value!==this.old) log.textContent='바뀜 '+this.old+' '+this.value">
+<!-- What Enter sends. -->
+<input aria-label="할 일" onchange="log.textContent+=' + '+this.value">
+<form onsubmit="log.textContent='보냄';return false"><label><input type="checkbox" id="mail"> 소식</label><input type="date" aria-label="받는 날"><button>신청</button></form>
+<form onsubmit="log.textContent='단추 없이 보냄';return false"><label><input type="checkbox" id="lonely"> 단추 없는 상자</label><input aria-label="단추 없는 칸"></form>
+<form onsubmit="log.textContent='그림으로 보냄';return false"><input aria-label="그림 폼 칸"><input type="image" alt="주문 검색" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="60" height="20"></form>
+<!-- Menus that open for the item around a link. -->
+<ul><li id="products"><a href="#products">제품</a><ul id="shoes" hidden><li><a href="#shoes" onclick="log.textContent='신발 고름'">신발</a></li></ul></li></ul>
+<!-- Windows over windows. -->
+<button onclick="outer.showModal()">바깥 창</button> <button popovertarget="hint">도움말</button> <div id="hint" popover>도움말 글</div>
+<dialog id="side" open>옆 창</dialog>
+<dialog id="outer"><input aria-label="창의 메모"><button onclick="inner.showModal()">안쪽 창</button></dialog><dialog id="inner"><p>안쪽 글</p></dialog>
+<x-form></x-form> <button id="after">다음 단추</button>
+<!-- Focus that moves a moment later. -->
+<button onclick="setTimeout(()=>late.focus(),50)">나중에 옮기기</button> <input id="late" aria-label="늦은 칸" onfocus="log.textContent='늦은 칸에 옴'" onblur="log.textContent='늦은 칸에서 떠남'">
+<script>
+ products.addEventListener('mouseenter',()=>{shoes.hidden=false});
+ products.addEventListener('mouseleave',()=>{shoes.hidden=true});
+ for(const [n,box] of [...code.children].entries()) box.oninput=()=>code.children[n+1]?.focus();
+ customElements.define('x-form',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML='<input aria-label="속 첫 칸"><input aria-label="속 둘째 칸">'}});
+</script>

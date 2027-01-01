@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>쓰기</title>
+<style>body{margin:16px;font:15px sans-serif} p,form{margin:6px 0} [contenteditable]{border:1px solid;width:300px;padding:3px} td{border:1px solid;width:90px;height:24px} iframe{width:300px;height:50px;vertical-align:middle} select[multiple]{height:80px} output:empty{display:none}</style>
+<!-- What pages do with what is pressed, written and sent. "later" stands for a framework, which draws after the event. -->
+<script>
+ const later=queueMicrotask;
+ function say(id,text) { document.getElementById(id).value+=text+' '; }
+ const send=event=>{event.preventDefault();say('posted',new URLSearchParams(new FormData(event.target,event.submitter)))};
+</script>
+<!-- Addresses that are scripts. -->
+<p><a id="look" href="javascript:say('ran','조회')">조회</a> <a id="both" href="javascript:say('ran','뒤')" onclick="say('ran','앞')">둘 다</a> <a id="barred" href="javascript:say('ran','막지 못함')" onclick="return false">막은 주소</a> <a id="made" href="#made" onclick="later(()=>{this.href=`javascript:say('ran','만든 주소')`})">만든 주소</a> <a id="idle" href="javascript:void(0);" onclick="say('ran','누름')">빈 주소</a> <a href="javascript://" onclick="location.href='/strict'">다음 쪽</a>
+ <iframe id="board" name="board" srcdoc="<meta charset=utf-8><a href=&quot;javascript:parent.say('ran',name+' 안')&quot;>틀의 조회</a>"></iframe> <output id="ran"></output></p>
+<form name="quick" action="javascript:say('ran','찾음 '+quick.word.value)" onsubmit="say('ran',event.submitter?.value || '단추 없이');return quick.word.value!=='none'"><input name="word" id="word" value="a"> <button name="way" value="목록" id="listed">목록</button> <button name="way" value="인쇄" id="printed" formaction="javascript:say('ran','종이')">인쇄</button></form>
+<form action="javascript:say('ran','그림')"><input type="image" id="drawn" alt="그림 찾기" width="60" height="20" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></form>
+<!-- Links whose address is made on the click, and one that a script of the page takes over last of all. -->
+<p><a id="csv" href="/files/old" onclick="later(()=>{this.href='/files/new'})">엑셀</a> <a id="hushed" href="/files/old" onclick="event.stopPropagation();later(()=>{this.href='/files/quiet'})">조용한 엑셀</a> <a id="routed" href="/files/route">길잡이</a> <a id="solid" href="/files/kept"><b id="bold">굵은</b> 연결</a> <output id="went"></output></p>
+<!-- Forms that the page sends itself, and forms that Chrome can send only once the page has drawn. -->
+<form onsubmit="send(event)"><input name="who" value="kim"><button id="mine" name="act" value="save" onclick="event.preventDefault();this.form.requestSubmit(this);this.disabled=true">직접 보내고 끄기</button></form>
+<form onsubmit="send(event)"><input name="memo" value="milk"><button id="emptied" name="act" value="add" onclick="event.preventDefault();this.form.requestSubmit(this);this.form.memo.value=''">직접 보내고 비우기</button></form>
+<form onsubmit="send(event)"><input name="title" id="titled" required><button id="draft" name="mode" value="draft" onclick="later(()=>{titled.required=false})">임시 저장</button></form>
+<form onsubmit="send(event)"><input name="agreed" id="agreed" required style="opacity:0;width:1px;pointer-events:none"><button id="all" onclick="later(()=>{agreed.value='Y'})">모두 고르고 계속</button></form><output id="posted"></output>
+<!-- What Chrome or the page does not let go out. -->
+<form onsubmit="send(event)"><label>수량 <input name="many" id="many" required></label> <label>받을 메일 <input name="mail" id="mail" type="email"></label> <button id="ask">물어보기</button></form>
+<form onsubmit="send(event)"><label>개수 <input name="count" id="counted" value="1" onchange="order.disabled=true"></label> <button id="order">개수 정하기</button></form>
+<!-- Masks that put the cursor back at once and right a moment later, like the jQuery Mask Plugin. -->
+<p><input id="phone" aria-label="휴대폰"> <input id="birth" aria-label="생년월일"></p>
+<!-- A key that opens a field writes in it, as in a table or on a page that searches for whatever is written. -->
+<table><tr><td tabindex="0" id="cell">3</td></tr></table><p><input id="finder" aria-label="빨리 찾기"> <span id="ground">빈 곳</span></p>
+<!-- Fields that become others when the cursor comes. -->
+<p id="price"></p><table><tbody id="rows"></tbody></table>
+<!-- Date pickers read a date when a key goes up. One writes its own date back when it closes, the other sends a field that nobody sees. -->
+<p><input id="day" value="2025-12-01" aria-label="기준일"> <input id="ship" value="2025-12-01" aria-label="받을 날"> <output id="shipped"></output></p>
+<!-- A row that is saved when the cursor leaves it, and a panel that closes then. -->
+<table><tr id="row"><td><input id="named" value="old" aria-label="이름"></td><td><input id="tel" value="1" aria-label="내선"></td><td><select id="team" aria-label="부서"><option>영업<option>개발</select></td></tr></table><output id="saved"></output>
+<p id="panel" tabindex="-1"><input id="since" aria-label="시작"> <input id="until" aria-label="끝"></p>
+<!-- Editors that keep their own text and hear of the selection a moment later, and fields that let only digits in. -->
+<div id="model" contenteditable role="textbox" aria-label="댓글">old</div><output id="kept"></output><div id="older" contenteditable role="textbox" aria-label="답글">old</div><output id="held"></output>
+<!-- An editor inside a component says what is deleted. -->
+<my-note id="aside"></my-note><output id="wiped"></output><p><input id="tags" aria-label="꼬리표" onkeydown="if(event.key==='Backspace' && !value) tagged.value=''"><output id="tagged">급함</output> <input id="digits" aria-label="숫자"> <input id="won" aria-label="금액"></p>
+<!-- What a press does to the marked text. -->
+<p id="terms">제1조 약관의 글</p><p><button id="marks" onclick="getSelection().selectAllChildren(terms)">글 고르기</button> <label id="agreeing" for="agree">동의하는 글</label> <label id="naming">별명 <input id="nick" value="abc"></label> <span id="holding" style="display:inline-block"><input id="inbox" value="abc"></span> <span id="paper" style="display:inline-block"><b id="sheet" contenteditable>글자</b></span> <span id="shut" style="display:inline-block"><input value="abc" disabled></span> <label id="other"><input type="radio" id="else"> 기타 <input id="why" value="abc" size="12"></label> <input type="checkbox" id="agree" aria-label="상자"> <span id="detail" onclick="if(!String(getSelection())) say('opened','열림')">자세한 글</span> <button id="copy" onclick="say('opened',String(getSelection()).slice(0,3))">옮겨 적기</button> <output id="opened"></output></p>
+<p id="words" style="display:inline-block">hello brave world</p> <textarea id="rows3" rows="3" cols="30" aria-label="세 줄">가 나
+다 라
+마 바</textarea> <input id="multi" value="hello world" aria-label="두 낱말">
+<div contenteditable aria-label="초안"><a href="/files/draft" id="drafted">글 속 연결</a></div><div id="minutes" contenteditable aria-label="회의록"><p id="first">일정</p><p>모임</p><p id="closing">끝</p></div><p><button id="heading" onmousedown="event.preventDefault()" onclick="document.execCommand('formatBlock',false,'h2')">제목으로</button></p><div id="slip" contenteditable="plaintext-only" aria-label="쪽지">첫 줄</div>
+<!-- Fields that choose what they hold when the cursor comes, that can be written in only then, and that write what they hold in their own way. -->
+<p><input id="unit" value="1000" onfocus="this.select()" aria-label="단가"> <input id="guarded" readonly onfocus="this.removeAttribute('readonly')" aria-label="잠긴 이름"> <input id="amount" value="12,000" oninput="this.value=this.value.replace(/\D/g,'').replace(/\B(?=(\d{3})+$)/g,',')" aria-label="판매가"> <input id="sealed" readonly value="고정" onfocus="say('asked','옴')" aria-label="고정 값"> <input id="address" readonly onfocus="say('asked','창');this.blur()" aria-label="주소"> <output id="asked"></output></p>
+<!-- Quick entry: the list takes a code, and the field is empty for the next one. -->
+<p><input id="scan" onchange="if(this.value) {say('list',this.value);this.value=''}" aria-label="바코드"> <output id="list"></output></p>
+<!-- A chat that sends with every Enter. -->
+<div id="talker" contenteditable onkeydown="if(event.key==='Enter') {event.preventDefault();say('talk',this.textContent);this.textContent=''}" aria-label="편집기 채팅"></div><textarea id="chat" onkeydown="if(event.key==='Enter') {event.preventDefault();say('talk',this.value);this.value=''}" aria-label="채팅"></textarea><output id="talk"></output>
+<p><a id="around" href="javascript:say('ran','속 단추')"><button type="button" id="within">연결 속 단추</button></a> <a id="boxed" href="/files/box"><input type="checkbox" id="ticked" aria-label="연결 속 상자"></a></p>
+<p id="hint">바깥의 글</p><iframe id="letter" title="편지"></iframe> <output id="heard"></output>
+<!-- Lists: with codes behind the names, with the same names in several groups, for several, and those that load late. -->
+<p><select id="month" aria-label="월"></select> <select id="period" aria-label="기간"><option value="1">1개월<option value="2">3개월<option value="3">6개월</select> <select id="many10" aria-label="권"><option value="0">10<option value="1">20</select> <select id="area" aria-label="지역"><option value="">고르세요<optgroup label="서울"><option value="11">중구<option value="12">성동구</optgroup><optgroup label="부산"><option value="21">중구<option value="22">서구</optgroup></select>
+ <select id="rights" multiple aria-label="권한" ondblclick="say('moved',[...this.selectedOptions].map(one=>one.label))" onchange="say('moved','바뀜')"><option id="reads" selected>읽기<option id="writes">쓰기<option id="erases">지우기</select> <output id="moved"></output></p>
+<p><select id="shop" onfocus="if(this.length===1) for(const name of ['홍대','폐점 삭제']) this.add(new Option(name))" aria-label="지점"><option>전체</select> <select id="bulk" onfocus="this.options[1].text='모두 삭제'" aria-label="한꺼번에"><option>고르기<option>모두 보관</select> <select id="city" onchange="setTimeout(()=>{town.add(new Option('해운대구'))},300)" aria-label="시"><option>고르세요<option>부산</select> <select id="town" onfocus="say('asked','동')" aria-label="구"><option>고르세요</select></p>
+<script>
+ const pages={}, digitsOf=text=>text.replace(/\D/g,'');
+ // The page keeps every address under /files/ to itself.
+ navigation.addEventListener('navigate',event=>{ const {pathname}=new URL(event.destination.url); if(pathname.startsWith('/files/')) { event.preventDefault(); say('went',pathname.slice(7)); } });
+ // Turbo asks to be heard last, anew for every click.
+ const route=event=>{ if(event.target.id==='routed' && !event.defaultPrevented) { event.preventDefault(); say('went','길잡이'); } };
+ addEventListener('click',()=>{ removeEventListener('click',route); addEventListener('click',route); },true);
+ for(const [field,mask] of [[phone,'000-0000-0000'],[birth,'0000-00-00']]) field.oninput=()=>{
+  const digits=digitsOf(field.value), at=field.selectionStart, put=to=>{ if(field.matches(':focus')) field.setSelectionRange(to,to); };
+  let n=0, text='';
+  for(const sign of mask) { if(n>=digits.length) break; text+=sign==='0' ? digits[n++] : sign; }
+  field.value=text;
+  put(at);
+  setTimeout(()=>put(99),10);
+ };
+ cell.onkeydown=event=>{ if(event.target!==cell || event.key.length!==1) return; cell.innerHTML='<input>'; const [field]=cell.children; field.focus(); field.onblur=()=>{ cell.textContent=field.value; }; };
+ document.addEventListener('keydown',event=>{ if(event.target===document.body && event.key.length===1) finder.focus(); });
+ function draw(editing) {
+  price.innerHTML=editing ? `<input type="number" id="cost" value="${pages.cost}" aria-label="값">` : `<input id="cost" value="${pages.cost.toLocaleString()}" aria-label="값">`;
+  const [field]=price.children;
+  if(editing) { field.focus(); field.oninput=()=>{ pages.cost=Number(field.value); }; }
+  else field.onfocus=()=>later(()=>draw(true));
+ }
+ pages.cost=12000; draw();
+ const drawRows=at=>{ rows.innerHTML=[1,2].map(n=>`<tr class="${n===at}"><td><select id="state${n}" aria-label="주문 ${n}"><option>대기<option>배송</select></td></tr>`).join(''); };
+ drawRows();
+ rows.addEventListener('focusin',({target:{id}})=>{ if(id!==pages.at) { pages.at=id; later(()=>{ drawRows(Number(id.at(-1))); document.getElementById(id).focus(); }); } });
+ for(const field of [day,ship]) { field.known=field.value; field.onkeyup=()=>{ field.known=field.value; if(field===ship) shipped.value=digitsOf(ship.value); }; }
+ addEventListener('mousedown',({target})=>{ if(target!==day) day.value=day.known; });
+ row.addEventListener('focusout',({relatedTarget})=>{ if(!row.contains(relatedTarget)) say('saved',[named.value,tel.value,team.value]); });
+ panel.addEventListener('focusout',({relatedTarget})=>{ if(!panel.contains(relatedTarget)) panel.hidden=true; });
+ // What these editors show counts for nothing, only what they were told. The first listens like Slate, the other like Draft.js.
+ for(const [editor,output,type] of [[model,kept,'beforeinput'],[older,held,'textInput']]) {
+  let text='old', marked=[0,0];
+  document.addEventListener('selectionchange',()=>{ const {anchorNode,anchorOffset,focusOffset,isCollapsed}=getSelection(); if(editor.contains(anchorNode)) marked=anchorNode===editor ? (isCollapsed ? [text.length,text.length] : [0,text.length]) : [anchorOffset,focusOffset].sort((a,b)=>a-b); });
+  function change(inputType,added='') {
+   let [from,to]=marked;
+   if(inputType==='deleteContentBackward' && from===to) from=Math.max(0,from-1);
+   text=text.slice(0,from)+added+text.slice(to);
+   marked=[from+added.length,from+added.length];
+   editor.textContent=output.value=text;
+   if(editor.firstChild) getSelection().collapse(editor.firstChild,marked[0]);
+  }
+  editor.addEventListener(type,event=>{
+   event.preventDefault();
+   const {inputType='insertText',data}=event;
+   if(event.getTargetRanges && inputType==='insertText') { const [range]=event.getTargetRanges(); if(!range || !editor.contains(range.startContainer)) return; }
+   change(inputType,inputType==='insertLineBreak' ? '\n' : data ?? '');
+  });
+  if(editor===older) editor.onkeydown=event=>{ if(event.key==='Backspace') { event.preventDefault(); change('deleteContentBackward'); } };
+ }
+ customElements.define('my-note',class extends HTMLElement{ constructor(){
+  super();
+  const inside=this.attachShadow({mode:'open'});
+  inside.innerHTML='<div id="note" contenteditable aria-label="곁글">old</div>';
+  inside.addEventListener('beforeinput',event=>{ const [range]=event.getTargetRanges(); if(event.inputType==='deleteContentBackward') say('wiped',range.startContainer.nodeName+range.startOffset+'-'+range.endOffset); });
+ } });
+ digits.addEventListener('beforeinput',event=>{ if(/\D/.test(event.data ?? '')) event.preventDefault(); });
+ // React listens to this one for its onBeforeInput.
+ won.addEventListener('textInput',event=>{ if(/\D/.test(event.data)) event.preventDefault(); });
+ letter.contentDocument.write('<!doctype html><meta charset=utf-8><body contenteditable aria-label="편지">쓰던 글</body>'); letter.contentDocument.close(); letter.contentDocument.body.addEventListener('blur',()=>say('heard','편지를 떠남'));
+ document.addEventListener('keydown',event=>{ if(event.key==='?') say('heard','페이지가 들음'); });
+ for(let n=0;n<12;n++) month.add(new Option(n+1+'월',n));
+</script>

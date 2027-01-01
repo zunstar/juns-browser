@@ -1,0 +1,39 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>구르는 칸</title>
+<!-- What scrolls, and what a page forbids. The part behind the question mark chooses the kind of page. -->
+<script>document.documentElement.className=decodeURIComponent(location.search.slice(1));</script>
+<style>
+ body{margin:0;font:15px sans-serif} button,input{height:22px} .row{height:40px} .inner{height:120px;width:300px;overflow:auto;border:1px solid} textarea{height:60px;width:300px}
+ /* A frame that stands still around a middle that scrolls. */
+ .app,.app body{height:100%;overflow:hidden} .app #frame{display:flex;height:100%} .app #pane{flex:1;overflow:auto} nav{width:160px} #badge{position:fixed;right:20px;top:20px}
+ /* A page that is locked while its window is open. */
+ #sheet,#note2{display:none;position:fixed;inset:0;background:#0006} .open #sheet,.small #note2{display:block} #sheet{overflow-y:auto} body.locked{overflow:hidden}
+ /* A page and a list that move only when they hear the wheel. */
+ #screens{display:none} .wheel,.wheel body{height:100%;overflow:hidden} .wheel #frame{display:none} .wheel #screens{display:block} #screens>section{height:100vh} #drawn{height:120px;width:300px;overflow:hidden;position:relative} #drawn>div{position:absolute}
+ /* A slim window over the list, and a list that is not in the middle. */
+ #slim{display:none} .slim #slim{display:block;position:fixed;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;overflow:auto} .side #pane{flex:none;width:300px;height:200px}
+ /* A page that glides wherever it goes. */
+ .smooth{scroll-behavior:smooth}
+ /* The window goes by the rule of body, which is no pane itself. */
+ .lent,.lent body{height:100%} .lent body{overflow:auto} .lent #inner{margin-top:500px;width:auto}
+</style>
+<div id="frame"><nav><p id="side">옆의 글</p><button id="open">상세</button> <button id="peek" onclick="document.body.className='open'">엿보기</button></nav>
+<main id="pane"><button id="btn">조회</button> <iframe id="quiet" style="height:30px;width:80px" srcdoc="<body style=margin:0><button>틀 속</button>"></iframe> <input id="word" value="낱말"> <textarea id="long"></textarea><div class="inner" id="inner"><button id="inside">안쪽</button><div id="rows2"></div></div><button id="badge">떠 있는 단추</button><div id="rows"></div><input id="far"></main></div>
+<div id="screens"><section id="screen1">첫 화면<div id="drawn"><div id="drawnrows"></div></div></section><section id="second">둘째 화면</section><section>셋째 화면</section></div>
+<div id="sheet" tabindex="-1"><button id="shut">닫기</button><div id="rows3"></div></div><div id="note2"><p id="asked">정말 지울까요?</p></div><div id="slim"><div id="rows4"></div></div>
+<script>
+ const row=n=>`<div class="row" id="row${n}">줄 ${n}</div>`, some=(from,count)=>Array.from({length:count},(_,n)=>row(from+n)).join('');
+ rows.innerHTML=some(0,60); rows2.innerHTML=some(100,20); rows3.innerHTML=some(200,40); rows4.innerHTML=some(400,20); drawnrows.innerHTML=some(300,20); long.value=Array.from({length:12},(_,n)=>'글 '+n).join('\n'); long.setSelectionRange(0,0);
+ document.getElementById('open').onclick=()=>{document.body.className='locked open'; sheet.focus();}; shut.onclick=()=>{document.body.className='';};
+ let turned=0, wheels=0, goal=0, moves=0;
+ addEventListener('scroll',()=>{moves++;},true);
+ const kind=document.documentElement.className, hear=(el,act)=>el.addEventListener('wheel',event=>{event.preventDefault(); wheels++; act(event);},{passive:false});
+ if(kind==='wheel') { hear(drawn,event=>{event.stopPropagation(); drawnrows.style.top=drawnrows.offsetTop-event.deltaY+'px';}); hear(window,({deltaY})=>{turned=Math.max(0,Math.min(2,turned+Math.sign(deltaY))); screens.style.marginTop=-turned*100+'vh';}); }
+ // Glides to where the wheel sent it, picture by picture.
+ if(kind==='glide') hear(window,({deltaY})=>{goal+=deltaY; const step=()=>{scrollBy(0,Math.sign(goal-scrollY)*Math.min(50,Math.abs(goal-scrollY))); if(Math.abs(goal-scrollY)>1) requestAnimationFrame(step);}; requestAnimationFrame(step);});
+ pane.addEventListener('wheel',()=>{wheels++;});
+ const at=()=>[pane,inner,long,sheet,slim].map(one=>Math.round(one.scrollTop))+' '+Math.round(scrollY), heard=()=>{const any=moves>0; moves=0; return any ? '들음' : '';};
+ // What moved with every key.
+ const trail=[], walked=()=>trail.splice(0).join(' | ');
+ addEventListener('keyup',()=>trail.push(at()),true);
+</script>
+</html>

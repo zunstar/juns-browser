@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {grants} from '../packages/extension/router.js';
+import {grants} from '../packages/extension/access.js';
+import {event,quiet} from './fake_chrome.mjs';
 
-const event=()=>({addListener(fn){this.fire=fn;}});
 test('failed setup, reconnect, navigation and a late disconnect keep the badge and grants consistent',async()=>{
  const badges=new Map(), titles=new Map();
  const link=()=>({onDisconnect:event(),onMessage:event(),disconnect(){}});
  const tab={id:5,url:'https://example.org/'};
- const runtime={onConnect:event(),connectNative(){throw Error('not available')}};
+ const runtime={onConnect:event(),onMessage:event(),connectNative(){throw Error('not available')}};
  const action={onClicked:event(),async setBadgeText({tabId,text}){badges.set(tabId,text)},
    async setTitle({tabId,title}){titles.set(tabId,title)}};
- const tabs={onRemoved:event(),onUpdated:event(),onReplaced:event()};
- globalThis.chrome={commands:{onCommand:event()},runtime,tabs,action,i18n:{getMessage:key=>key}};
+ const tabs={onRemoved:event(),onUpdated:event(),onReplaced:event(),onCreated:event()};
+ globalThis.chrome={...quiet(),runtime,tabs,action};
  await import('../packages/extension/worker.js');
  const click=()=>action.onClicked.fire(tab);
  click();
@@ -25,6 +25,7 @@ test('failed setup, reconnect, navigation and a late disconnect keep the badge a
  tabs.onUpdated.fire(5,{status:'loading'});
  assert.equal(grants.size,0);
  assert.equal(badges.get(5),'');
+ await new Promise(resolve=>setTimeout(resolve,350));
  const next=link();
  runtime.connectNative=()=>next;
  click();

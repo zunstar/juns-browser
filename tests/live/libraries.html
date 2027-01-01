@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>라이브러리</title>
+<style>
+ body{margin:70px 16px 16px;font:15px sans-serif} header{position:fixed;top:0;left:0;right:0;height:60px;background:#eee} .toast{position:fixed;left:0;right:0;height:26px;background:#ddd}
+ .list{height:40px;overflow:auto;border:1px solid} .list div{height:30px} .row{height:30px} .faint{opacity:0} .far{position:absolute;opacity:0;pointer-events:none;margin:0}
+ .chip{display:inline-block;padding:4px 8px;margin-right:4px} .letter{display:inline-block} fieldset{border:1px solid} legend{height:11px;visibility:hidden} legend span{opacity:0;visibility:visible}
+</style>
+<header>가게 <button onclick="say('머리글의 저장')" id="kept">보관함</button></header><output id="log"></output>
+<script>const say=text=>{log.value=text};</script>
+<!-- A small window of its own over the page. -->
+<div style="position:relative;height:30px"><button onclick="say('아래 적용')">적용</button><div style="position:absolute;inset:0;width:200px;background:#fff"><button onclick="say('위 적용')">적용</button> 고르기</div></div>
+<!-- Names that say what a control inside does with the one around it. -->
+<div role="button" tabindex="0" onclick="say('A 열림')"><h4>Project A</h4><p>오늘 고침</p><button aria-label="Delete Project A" onclick="say('A 지움');event.stopPropagation()">x</button></div>
+<ul role="tree"><li role="treeitem" tabindex="0" onclick="say('보고서 고름')">Reports 2026 <button aria-label="Remove Reports 2026" onclick="say('보고서 지움');event.stopPropagation()">x</button></li></ul>
+<div role="button" tabindex="0"><button onclick="say('파일 열림')">파일 열기</button></div> <div tabindex="0">지난 소식 <button onclick="say('모두 보관')">모두 보관하기</button></div>
+<ul><li onclick="say('메모 열림')">메모 <button onclick="say('메모 지움');event.stopPropagation()">메모 지우기</button></li><li onclick="say('할 일 열림')">할 일 하나 <button onclick="say('할 일 지움');event.stopPropagation()">할 일 지우기</button></li></ul>
+<a href="#news" onclick="say('새 글 열림')">새 글 모음 <b>새 글 3개</b></a> <h2>정리하기</h2><button onclick="say('정리')">정리하기</button> <button style="pointer-events:none" onclick="say('쉬는 단추')">눌러 보기</button><button onclick="say('눌러 봄')">눌러 보기</button>
+<div role="slider" tabindex="0" aria-label="밝기" aria-valuenow="30" aria-valuetext="보통">=</div> <div role="slider" tabindex="0" aria-label="볼륨" aria-valuenow="30">=</div>
+<div style="display:contents" class="only">글뿐</div> <div style="display:contents" class="bare"><input aria-label="맨 칸"></div> <span aria-hidden="true">꾸미는 글</span> <p id="broken">첫 줄<br>둘째 줄</p> <div id="blocks"><p>첫 묶음</p><p>둘째 묶음</p></div>
+<!-- Equal buttons, one of them under a header, a message or the edge of a list. -->
+<div class="row" style="position:absolute;top:20px;left:0"><button style="position:absolute;left:40px" onclick="say('본문의 보관함')">보관함</button></div>
+<div class="row" style="position:absolute;top:20px">송장 A <button onclick="say('송장 A')">치우기</button></div><div class="row">송장 B <button onclick="say('송장 B')">치우기</button></div>
+<div class="row" id="first">첫째 <button onclick="say('첫째')">보내기</button></div><div class="row">둘째 <button onclick="say('둘째')">보내기</button></div><div class="toast" id="toast">저장했습니다</div>
+<div class="list"><div>하나 <button onclick="say('하나')">끝내기</button></div><div>둘 <button onclick="say('둘')">끝내기</button></div></div>
+<!-- Fields that only their code names. -->
+<p><label for="mail">Email <span>*</span></label> <input id="mail"></p><p><input name="email" id="other"></p><p><input name="coupon"></p>
+<!-- Material UI -->
+<div class="outlined"><label id="agelabel">Age</label><div role="combobox" tabindex="0" id="age" aria-labelledby="agelabel age" aria-expanded="false" onclick="say('나이 목록')">Ten</div><input class="far" aria-hidden="true" tabindex="-1" name="age" value="10"><fieldset aria-hidden="true"><legend><span>Age</span></legend></fieldset></div>
+<div role="combobox" tabindex="0" id="unit" aria-label="단위" aria-expanded="false"><span>&#8203;</span></div>
+<!-- Radix -->
+<p><button role="checkbox" aria-checked="false" id="terms" onclick="this.ariaChecked='true'"></button><input type="checkbox" class="far" aria-hidden="true" tabindex="-1" name="terms"> <label for="terms">Terms of use</label></p>
+<button role="combobox" aria-expanded="false" aria-label="Country"><span>Korea</span></button>
+<!-- Ant Design -->
+<button onclick="say('지움')"><span role="img" aria-label="bin"><svg width="12" height="12"><path d="M0 0h9v9"/></svg></span></button> <button title="Print" onclick="say('인쇄')"><svg width="12" height="12"><style>.cls-1{fill:red}</style><path class="cls-1" d="M0 0h9v9"/></svg></button>
+<!-- jQuery UI -->
+<ul role="tablist"><li role="tab" tabindex="0" aria-selected="true"><a href="#x" role="presentation" tabindex="-1">홈 화면</a></li><li role="tab" tabindex="-1" aria-selected="false"><a href="#y" role="presentation" tabindex="-1">설정 화면</a></li></ul>
+<table><tr role="row" aria-selected="true"><td><button disabled>고치기</button></td></tr></table>
+<!-- Texts next to a control that has a state. -->
+<div><span>어두운 색</span> <button role="switch" aria-checked="true" aria-label="바탕"></button></div><p>요금제 B</p><h4>첫째 묶음</h4><nav><a href="#here" aria-current="page">여기</a> <a href="#there">저기</a></nav>
+<!-- Shown in part, or not at all. -->
+<p class="faint" id="faded" style="position:fixed;top:300px">주문을 저장함</p><p class="faint" style="margin-top:900px">내려가면 나오는 요금</p>
+<video width="60" height="20">영상을 못 봅니다</video><canvas width="60" height="20">그림을 못 봅니다</canvas><progress value="7" max="10">칠 할</progress><iframe style="visibility:hidden" width="60" height="20" srcdoc="<p>숨은 틀의 글</p>"></iframe><iframe width="60" height="20" srcdoc="">틀을 못 봅니다</iframe>
+<div style="display:contents" class="wrapper"><p>감싼 글</p></div> <div style="display:contents" class="wrapper" hidden></div>
+<!-- Neighbours without a blank between them. --><p id="chips"><span class="chip">보관</span><span class="chip">버림</span><button>1</button><button>2</button></p><p id="narrow" style="width:70px"><span class="chip">긴 이름</span><span class="chip">다음</span></p><p id="spread"><span class="letter">천</span><span class="letter">천</span><span class="letter">히</span></p>
+<!-- A page that a library sets aside while its menu is open. -->
+<div aria-hidden="true"><button onclick="say('뒤의 붙이기')">붙이기</button></div><button onclick="say('붙이기')">붙이기</button>
+<p id="price"><b>34,000</b><small style="margin-left:4px">원</small></p>
+<div role="grid"><div role="row"><div role="gridcell" aria-label="1월 5일" onclick="say('닷새')">5</div></div></div>
+<button onclick="say('뒤의 다 읽음')">다 읽음</button><dialog id="sheet"><button onclick="say('창의 옮기기')">옮기기</button></dialog><button style="display:block;margin-top:900px" onclick="say('아래의 옮기기')">옮기기</button>
+<div id="veil" hidden style="position:fixed;inset:0;background:#0003;overflow:auto"><div style="position:absolute;top:1500px"><button onclick="say('창의 다 읽음')">다 읽음</button></div><div role="dialog" style="position:absolute;top:200px;left:200px;background:#fff">정말요? <button onclick="say('창의 보내기')">보내기</button></div></div>
+<script>addEventListener('load',()=>{toast.style.top=first.getBoundingClientRect().top+'px'});</script>

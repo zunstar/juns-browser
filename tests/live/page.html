@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>시험 화면</title>
+<style>
+ body{font:15px sans-serif;margin:16px;min-height:2600px} #cover{position:absolute;inset:0;background:#0003}
+ .box{position:relative;display:inline-block} #menu{display:none} #pane{height:90px;width:240px;overflow:auto;border:1px solid}
+ .switch input{position:absolute;width:0;height:0;opacity:0} .switch span{display:inline-block;width:40px;height:20px;background:#ccc}
+ #mover{display:block;position:relative;animation:slide .9s linear} @keyframes slide{from{left:300px}to{left:0}}
+</style>
+<h1>시험 화면</h1>
+<p id="log" role="status">준비됨</p>
+<p>담당자 kim@example.com 010-1234-5678</p>
+<a href="/next">다음 화면</a> <a href="tel:01012345678">전화 010-1234-5678</a> <a href="/next" target="_blank">새 창으로 열기</a> <a href="/next" target="_blank" rel="noreferrer">출처 없는 새 창</a>
+<form action="/next" target="_blank"><button>폼으로 새 창</button></form> <button onclick="window.open('/next')">스크립트로 새 창</button> <a href="https://elsewhere.example/">바깥 사이트</a>
+<button id="route">주소만 바꾸기</button> <button onclick="say('뒤의 확인 눌림')">확인</button> <button onclick="veil.hidden=false">덮개 띄우기</button>
+<div id="veil" hidden style="position:fixed;inset:0;background:#0005;z-index:5"><div role="dialog" aria-modal="true" style="margin:200px;background:#fff"><button onclick="veil.hidden=true;say('앞의 확인 눌림')">확인</button></div></div>
+<button id="opener" aria-expanded="false">메뉴 열기</button><div id="menu" role="menu"><button role="menuitem">첫 항목</button></div>
+<button id="twice">두 번 누르기</button> <button id="context">오른쪽 누르기</button> <button id="over">올려 보기</button>
+<form id="form"><label>이메일 <input type="email" id="email"></label> <label>비밀번호 <input type="password" id="secret"></label>
+ <label>수량 <input type="number" id="amount"></label> <label>날짜 <input type="date" id="day"></label>
+ <label>지역 <select id="area"><option>서울<option>부산<option disabled>제주</select></label>
+ <label><input type="checkbox" id="agree"> 알림 받기</label> <label class="switch"><input type="checkbox" id="fancy"><span></span> 어두운 화면</label>
+ <button id="save" disabled>저장</button></form>
+<table><tr><th>상품명<td><input id="goods"><th>가격<td><input id="price"></table>
+<textarea aria-label="메모">남은 초안</textarea> <div id="editor" contenteditable aria-label="본문" style="border:1px solid;width:200px;height:30px"></div>
+<label>검색 <input id="search" autocomplete="off"></label> <label>주소에 남는 검색 <input id="linked"></label>
+<label>도시 <input id="city" autocomplete="off"></label><ul id="cities"></ul><ul id="hints"></ul>
+<div class="box"><button id="covered">가려진 버튼</button><div id="cover"></div></div> <button id="mover">움직이는 버튼</button>
+<button id="ask">행 삭제</button> <button id="pay">결제하기</button> <button id="broken">오류 내기</button> <button id="draw">그리기</button> <button id="brief">잠깐 알리기</button> <button onclick="window.print();say('인쇄 끝')">영수증 인쇄</button>
+<div id="card"></div><iframe id="frame" src="/frame" style="width:260px;height:60px"></iframe>
+<div id="pane"></div>
+<dialog id="dialog"><p>알림 창</p><button>닫기</button> <button onclick="say('창 안의 저장 눌림')">저장</button></dialog><button id="show">창 띄우기</button>
+<label><input type="radio" name="card"> 국민카드 <button type="button" onclick="say('카드 삭제됨')">카드 삭제</button></label>
+<button id="low" style="position:absolute;top:2400px">맨 아래 버튼</button>
+<table id="orders"><tr><td>주문 1<td>완료<tr><td>주문 2<td>대기</table>
+<script>
+ const $=id=>document.getElementById(id), say=text=>{$('log').textContent=text;};
+ route.onclick=()=>{history.pushState(0,'','/routed?token=abc');say('주소 바뀜');};
+ $('opener').addEventListener('pointerdown',()=>{$('menu').style.display='block';$('opener').setAttribute('aria-expanded','true');});
+ $('menu').onclick=()=>say('첫 항목 고름');
+ twice.ondblclick=()=>say('두 번 눌림'); context.oncontextmenu=e=>{e.preventDefault();say('오른쪽 눌림');}; over.onmouseover=()=>say('올라옴');
+ email.addEventListener('blur',()=>{save.disabled=!email.value.includes('@');});
+ $('form').onsubmit=e=>{e.preventDefault();say('저장 중');setTimeout(()=>say(`저장됨 ${email.value.length} ${amount.value} ${day.value} ${area.value} ${agree.checked} ${fancy.checked} ${secret.value.length}`),500);};
+ search.oninput=()=>{clearTimeout(window.later);window.later=setTimeout(()=>{hints.innerHTML='';for(const word of ['운동화','운동복'])if(search.value&&word.startsWith(search.value)){const li=document.createElement('li');li.setAttribute('role','option');li.textContent=word;li.onclick=()=>say('고름 '+word);hints.append(li);}},150);};
+ city.onkeyup=()=>{cities.innerHTML=['부산시','부천시'].filter(name=>city.value&&name.startsWith(city.value)).map(name=>`<li style="cursor:pointer"><span>${name}</span></li>`).join('');};
+ cities.onclick=e=>{city.value=e.target.textContent;cities.innerHTML='';};
+ linked.oninput=()=>history.replaceState(0,'','?q='+encodeURIComponent(linked.value));
+ let typed=0, last=0;
+ search.onkeydown=()=>{search.dataset.typed=++typed;if(last)search.dataset.gap=performance.now()-last;last=performance.now();};
+ setTimeout(()=>$('cover').remove(),1200); covered.onclick=()=>say($('cover')?'가려진 채 눌림':'가려진 버튼 눌림'); mover.onclick=()=>say(mover.getAnimations().some(one=>one.animationName)?'움직이는 중에 눌림':'움직이는 버튼 눌림');
+ ask.onclick=()=>say(confirm('010-1234-5678 고객의 행을 삭제할까요?')?'삭제됨':'취소됨'); pay.onclick=()=>say('결제됨');
+ broken.onclick=()=>{console.error('기록된 오류');setTimeout(()=>{throw Error('터진 오류');});};
+ brief.onclick=()=>setTimeout(()=>{const note=document.createElement('div');note.setAttribute('role','alert');note.textContent='010-1234-5678 님에게 보냈습니다';document.body.append(note);setTimeout(()=>note.remove(),100);},100);
+ draw.onclick=()=>requestAnimationFrame(()=>say('그려짐'));
+ card.attachShadow({mode:'open'}).innerHTML='<button id=shade>그림자 버튼</button><p>그림자 글</p>'; card.shadowRoot.querySelector('button').onclick=()=>say('그림자 버튼 눌림');
+ pane.innerHTML=Array.from({length:60},(_,i)=>`<div>줄 ${i+1}</div>`).join('');
+ show.onclick=()=>dialog.showModal(); dialog.onclose=()=>say('창 닫힘'); low.onclick=()=>say('맨 아래 눌림');
+ addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='k')say('단축키');});
+ window.addEventListener('message',e=>say(e.data));
+</script></html>
